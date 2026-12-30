@@ -1,50 +1,73 @@
-import type { Metadata } from 'next';
-import { Space_Grotesk, Inter } from 'next/font/google';
-import './globals.css';
-import { ThemeProvider } from '@/components/ui/ThemeToggle';
+import type { Metadata, Viewport } from "next";
+import { Space_Grotesk, Inter } from "next/font/google";
+import "./globals.css";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/site";
 
 const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk',
-  display: 'swap',
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
 });
 
 const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
-  title: 'G. Chanakya Sree Harsha | Data Analyst Portfolio',
-  description: 'Data Analyst portfolio of G. Chanakya Sree Harsha. Specialized in Python, SQL, Power BI, and Medallion Architecture.',
-  keywords: ['Data Analyst', 'SQL Developer', 'Power BI Developer', 'Medallion Architecture', 'Enterprise Data Warehouse', 'Python', 'ETL', 'Portfolio'],
-  authors: [{ name: 'G. Chanakya Sree Harsha' }],
-  metadataBase: new URL('https://chanakyasreeharshag.github.io'),
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  authors: [{ name: "Guddanti Chanakya Sree Harsha" }],
+  creator: "Guddanti Chanakya Sree Harsha",
   alternates: {
-    canonical: '/',
+    canonical: "/",
   },
   openGraph: {
-    title: 'G. Chanakya Sree Harsha | Data Analyst Portfolio',
-    description: 'Data Analyst portfolio of G. Chanakya Sree Harsha. Specialized in Python, SQL, Power BI, and Medallion Architecture.',
-    url: 'https://chanakyasreeharshag.github.io',
-    siteName: 'G. Chanakya Sree Harsha Portfolio',
+    type: "website",
+    locale: "en_IN",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: [
       {
-        url: '/portifolio.png',
+        url: "/images/og-portfolio.png",
         width: 1200,
         height: 630,
-        alt: 'G. Chanakya Sree Harsha Portfolio Preview',
+        alt: "Chanakya Sree Harsha — Data Engineering, Software & SOZO Connects",
       },
     ],
-    locale: 'en_US',
-    type: 'website',
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'G. Chanakya Sree Harsha | Data Analyst Portfolio',
-    description: 'Data Analyst portfolio of G. Chanakya Sree Harsha. Specialized in Python, SQL, Power BI, and Medallion Architecture.',
-    images: ['/portifolio.png'],
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/images/og-portfolio.png"],
+  },
+  robots: {
+    index: process.env.VERCEL_ENV !== "preview",
+    follow: process.env.VERCEL_ENV !== "preview",
   },
 };
 
@@ -54,26 +77,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: `
-          (function() {
-            var theme = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', theme);
-            if (theme === 'dark') {
-              document.documentElement.classList.add('dark');
-            } else {
-              document.documentElement.classList.remove('dark');
-            }
-          })();
-        ` }} />
-      </head>
-      <body>
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${inter.variable} dark`}
+    >
+      <body className="min-h-screen bg-[#0a0a0a] text-[#f2efe8] antialiased">
+        <a href="#main-content" className="ed-skip-link">
+          Skip to main content
+        </a>
+        <SiteHeader />
+        {children}
+        <SiteFooter />
       </body>
     </html>
   );
 }
-

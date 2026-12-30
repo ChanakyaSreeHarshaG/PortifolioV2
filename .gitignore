@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# private kit, references, and test artifacts
+.antigravity-kit/
+reference/
+playwright-report/
+test-results/
+*.zip

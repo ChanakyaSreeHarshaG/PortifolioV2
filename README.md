@@ -1,56 +1,28 @@
-# G. Chanakya Sree Harsha — Data Analyst Portfolio
+# Chanakya Sree Harsha — Portfolio V2
 
-This is a modern, production-grade reconstruction of the [Chanakya Sree Harsha Portfolio](https://chanakyasreeharshag.github.io/) built with **Next.js 14+ (App Router)**, **TypeScript**, **Tailwind CSS**, and **Framer Motion**.
+Personal portfolio and product showcase built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS v4**, and **Framer Motion**.
 
-## Tech Stack
-- **Framework**: Next.js 14+ (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Icons**: Lucide React
-- **Animations**: Framer Motion
-- **Fonts**: `next/font` (Google Fonts: Space Grotesk & Inter)
+**Visual Direction:** Cinematic Crimson × Monochrome Editorial (`#0A0A0A`, `#F2EFE8`, `#D62839`) with a warm cream chapter for **SOZO**.  
+**Production URL:** https://chanakyasreeharsha.vercel.app/
 
-## Project Structure
-- `app/` — Root layout, metadata configuration, FOUC prevention scripts, sitemaps, and main entry page.
-- `components/sections/` — Individual sections (Hero, About, Skills, Experience, Projects, Certifications, Education, Contact, Footer).
-- `components/ui/` — Modular elements (Navbar, ThemeToggle, Modal details, Lightbox zoom, ParticleCanvas).
-- `data/` — Typesafe structured content (skills list, project specifics, experience history, certifications link, and meta details).
-- `lib/` — Tailwind utility classes helper (`cn`).
-- `public/` — Resume PDFs, screenshots, and visual branding assets.
-- `styles/` — Core theme variables, glassmorphic card utilities, custom timelines, scrollbars, and keyframes.
+## Highlights
+- **Flagship Product — SOZO Connects (`/ventures/sozo-connects`):** Preparing for public release (renamed Tally Connector — single canonical entry) with an interactive, fictional 4-stage workflow preview (zero uploads or backend calls).
+- **SOZO Venture (`/ventures/sozo`):** Distinct cream-canvas chapter highlighting web development, application development, and UI/UX design.
+- **Engineering Case Studies (`/work` & `/work/[slug]`):** WeatherStream, SQL Terminal Pro, Financial Performance Dashboard, Edge AI Wildlife Detection (ARI internship), and Fake News Detection.
+- **Privacy & Accuracy:** No personal phone number exposed in HTML/metadata or the public résumé PDF; zero third-party trackers or fake contact forms.
+- **Legacy Preservation:** Existing `/roadmaps`, `/guides/*`, and `/sql-practice` routes remain buildable; `/lab`, `/lab/tally-connector`, and `/lab/sozo-connects` permanently redirect (`308`) to `/ventures` / `/ventures/sozo-connects`.
 
-## Local Development Setup
-
-### 1. Install Dependencies
+## Scripts
 ```bash
-npm install
+npm ci              # Install pinned dependencies
+npm run dev         # Start local development server
+npm run typecheck   # Generate Next route types + TypeScript check
+npm run lint:core   # ESLint check across Portfolio V2 core modules
+npm test            # Automated privacy, content, slug, and asset checks
+npm run build       # Production static/SSG build
+npm start           # Serve production build
 ```
 
-### 2. Run Development Server
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### 3. Build Production Bundle
-```bash
-npm run build
-```
-
----
-
-## Deployment on Vercel
-
-The website is engineered to be fully static, modular, and instantly ready for Vercel deployment.
-
-### Step-by-Step Vercel Deploy:
-
-1. **Push your code to GitHub**:
-   Create a new GitHub repository and push this project codebase.
-2. **Connect to Vercel**:
-   - Log in to your [Vercel Dashboard](https://vercel.com).
-   - Click **Add New...** and select **Project**.
-   - Import your GitHub repository.
-3. **Configure & Deploy**:
-   - Next.js is auto-detected. Leave the build settings as default.
-   - Click **Deploy**. Vercel will build and launch your site onto a secure live domain!
+## Notes
+- Private design reference files and source assets remain outside this repository and are excluded via `.gitignore`.
+- Nested standalone sub-projects (`databricks-spark-roadmap/`, `standalone-sql-terminal/`) are excluded from root ESLint checks.

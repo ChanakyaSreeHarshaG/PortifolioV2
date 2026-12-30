@@ -6,13 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint",
+    "lint:core": "eslint app/layout.tsx app/page.tsx app/not-found.tsx app/sitemap.ts app/robots.ts app/about app/work app/ventures app/contact components/layout components/motion components/sections components/ui/EditorialPrimitives.tsx components/visualizations data/profile.ts data/ventures.ts data/projects.ts data/experience.ts data/credentials.ts data/types.ts lib/site.ts next.config.ts",
+    "test": "node --test tests/content-validation.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
     "framer-motion": "^12.40.0",
     "lucide-react": "^1.21.0",
-    "next": "16.2.9",
+    "next": "16.4.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "tailwind-merge": "^3.6.0"
@@ -23,7 +26,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
