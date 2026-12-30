@@ -520,6 +520,21 @@
   .ed-marquee-strip.is-paused .ed-marquee-belt {
     animation-play-state: paused;
   }
+
+  /* Work-Lab Wildlife Detection simulation scan sweep */
+  .ed-wl-scan {
+    animation: edWlScan 1.2s ease-out forwards;
+  }
+}
+
+@keyframes edWlScan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(5%);
+    opacity: 0;
+  }
 }
 
 @keyframes edDashPass {
