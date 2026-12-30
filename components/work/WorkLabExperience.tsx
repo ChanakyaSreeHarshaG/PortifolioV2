@@ -494,10 +494,15 @@ export function WorkLabExperience() {
 
           <p className="mt-6 max-w-[44ch] text-[clamp(1rem,1.3vw,1.28rem)] leading-[1.58] text-[#c5ccd6]">
             Follow a weather reading across ten Indian cities, query a local sample order book,
-            or step through how an Edge AI model runs on embedded hardware.
+            or step through how an Edge AI model runs on K210 embedded hardware.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-5">
+          <div className="relative mt-8 flex flex-wrap items-center gap-5">
+            {/* Subtle localized dark gradient behind mobile CTAs for legibility over cyan wave */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-4 -inset-y-3 -z-10 rounded-full bg-[radial-gradient(ellipse_at_left,rgba(7,10,15,0.88)_0%,rgba(7,10,15,0.58)_55%,transparent_100%)] md:hidden"
+            />
             <button
               type="button"
               onClick={startTour}
@@ -509,7 +514,7 @@ export function WorkLabExperience() {
 
             <a
               href="#filters"
-              className="inline-flex min-h-[44px] items-center gap-2 border-b border-[#f5f4ee] pb-1 text-sm font-semibold text-[#f5f4ee] transition-colors hover:border-[#99ddff] hover:text-[#99ddff]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[3px] bg-[#070a0f]/75 px-3 pb-1 text-sm font-semibold text-[#f5f4ee] shadow-[0_0_24px_rgba(7,10,15,0.8)] backdrop-blur-[2px] border-b border-[#f5f4ee] transition-colors hover:border-[#99ddff] hover:text-[#99ddff] md:rounded-none md:bg-transparent md:px-0 md:shadow-none md:backdrop-blur-none"
             >
               <span>Explore work</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -661,9 +666,9 @@ export function WorkLabExperience() {
                 <circle fill="#ffffff" r="6" cx={markerPt[0]} cy={markerPt[1]} />
               </svg>
 
-              {/* 8 clickable pipeline stages with progress rail */}
+              {/* 8 clickable pipeline stages with progress rail (extra mobile clearance) */}
               <div
-                className="relative mt-5 pt-4"
+                className="relative mt-6 pt-8 sm:pt-6"
                 style={{
                   backgroundImage: "linear-gradient(90deg, #99ddff, #99ddff)",
                   backgroundRepeat: "no-repeat",
@@ -863,7 +868,7 @@ export function WorkLabExperience() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 border-b border-current pb-1 hover:text-[#92edb6]"
                 >
-                  <span>Open full SQLite WASM app</span>
+                  <span>Open full SQL Terminal Pro</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
@@ -871,8 +876,8 @@ export function WorkLabExperience() {
 
             <div className="rounded-[10px] border border-white/15 bg-[#0c1015] p-5 sm:p-8 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tracking-[0.08em] uppercase">
-                <span className="text-[#92edb6]">● Local read-only sandbox</span>
-                <span className="text-[#b0bac5]">36 sample rows · 100 max</span>
+                <span className="text-[#92edb6]">● Interactive SQL preview · Sample data</span>
+                <span className="text-[#b0bac5]">36 rows · 100 max</span>
               </div>
 
               <textarea
@@ -945,6 +950,51 @@ export function WorkLabExperience() {
                   </>
                 )}
               </div>
+
+              <details className="mt-5 border-t border-white/15 pt-4 text-xs text-[#c5ccd6]">
+                <summary className="cursor-pointer font-mono tracking-[0.08em] text-[#92edb6] uppercase hover:underline">
+                  Supported syntax
+                </summary>
+                <div className="mt-3 space-y-2 leading-[1.6] text-[#b8c0ca]">
+                  <p>
+                    This lightweight browser preview supports read-only{" "}
+                    <code className="text-[#92edb6]">SELECT</code> queries over the sample{" "}
+                    <code className="text-[#92edb6]">orders (id, city, amount)</code> table:
+                  </p>
+                  <ul className="list-disc space-y-1 pl-5">
+                    <li>
+                      Projections: <code className="text-[#f5f4ee]">*</code>, columns{" "}
+                      <code className="text-[#f5f4ee]">id, city, amount</code>, aliases with{" "}
+                      <code className="text-[#f5f4ee]">AS</code>
+                    </li>
+                    <li>
+                      Aggregates:{" "}
+                      <code className="text-[#f5f4ee]">COUNT, SUM, AVG, MIN, MAX</code>
+                    </li>
+                    <li>
+                      Clauses: single <code className="text-[#f5f4ee]">WHERE</code> comparison (
+                      <code className="text-[#f5f4ee]">=, !=, &lt;&gt;, &lt;, &lt;=, &gt;, &gt;=</code>
+                      ), <code className="text-[#f5f4ee]">GROUP BY</code>,{" "}
+                      <code className="text-[#f5f4ee]">ORDER BY ASC|DESC</code>,{" "}
+                      <code className="text-[#f5f4ee]">LIMIT</code> (capped at 100 rows)
+                    </li>
+                  </ul>
+                  <p>
+                    Joins, subqueries, compound <code className="text-[#f5f4ee]">WHERE</code>{" "}
+                    conditions, <code className="text-[#f5f4ee]">HAVING</code>, and write statements
+                    are unsupported in this preview. For full browser query execution, open{" "}
+                    <a
+                      href="https://sql-terminal-pro.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#92edb6] underline"
+                    >
+                      SQL Terminal Pro ↗
+                    </a>
+                    .
+                  </p>
+                </div>
+              </details>
             </div>
           </div>
         </section>
@@ -1089,9 +1139,9 @@ export function WorkLabExperience() {
                 <span className="font-serif font-normal italic text-[#ff6875]">detection.</span>
               </h2>
               <p className="mt-4 max-w-[44ch] text-[1rem] leading-[1.6] text-[#b8c0ca]">
-                During my Software Developer Internship, I developed and tested wildlife detection
-                on embedded hardware. Step through how an image reaches a model with constrained
-                memory and compute.
+                During my Software Developer Internship, I developed and tested a real-time
+                wildlife detection pipeline using Python, TensorFlow, and NNCase on K210 embedded
+                hardware. Step through how an image moves through constrained memory and compute.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-5">
                 <button
@@ -1114,7 +1164,7 @@ export function WorkLabExperience() {
 
             <div className="rounded-[10px] border border-white/15 bg-[#0c1015] p-5 sm:p-8 lg:col-span-7">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tracking-[0.08em] uppercase">
-                <span className="text-[#ff6875]">Edge AI / Embedded</span>
+                <span className="text-[#ff6875]">Edge AI / K210</span>
                 <span className="text-[#b0bac5]">Illustrated simulation</span>
               </div>
 
@@ -1184,9 +1234,9 @@ export function WorkLabExperience() {
                 <p className="mt-1.5 text-sm text-[#c5ccd6]">
                   {
                     [
-                      "Resize the frame and normalize pixel values for lightweight embedded inference.",
-                      "Running the converted TensorFlow model. Bounding box shown for walkthrough illustration.",
-                      "Compare predicted detection against reference coordinates and check memory usage.",
+                      "Resize the frame and normalize pixel values for Python and TensorFlow model input.",
+                      "Running the NNCase-optimized model on K210 embedded hardware. Bounding box shown for walkthrough illustration.",
+                      "Compare predicted detection against reference coordinates and validate on K210 hardware constraints.",
                     ][visionStage]
                   }
                 </p>

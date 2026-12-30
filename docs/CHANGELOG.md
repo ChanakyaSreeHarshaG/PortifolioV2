@@ -1,5 +1,11 @@
 # Changelog — Portfolio V2
 
+## 2026-12-30 — `feat/work-lab` (Phase 10.1 Final Work Page Refinement — Local)
+- **Mobile Hero Readability (`WorkLabExperience.tsx`):** Added a subtle localized dark radial/pill scrim behind the mobile `Explore work ↓` CTA over the animated cyan wave canvas (preserving desktop appearance and wave animation).
+- **WeatherStream Mobile Rail Clearance:** Increased vertical clearance (`pt-8 sm:pt-6`) between the glowing pipeline progress dot/rail and the wrapped 4-column stage buttons; verified all 8 stages at `320px`, `375px`, and `390px` with zero horizontal overflow.
+- **Wildlife Detection (`Edge AI / K210`):** Restored the verified `Edge AI / K210` label and referenced Python, TensorFlow, and NNCase on K210 embedded hardware without introducing unverified accuracy, latency, or FPS claims.
+- **SQL Terminal Scope & Disclosure:** Updated label to `Interactive SQL preview · Sample data`, renamed external CTA to `Open full SQL Terminal Pro`, added expandable `Supported syntax` `<details>` section, and never describes the embedded preview evaluator as SQLite. Verified all 9 SQL engine cases (`COUNT`/`SUM`/`AVG`/`MIN`/`MAX`, `WHERE`, `GROUP BY`, `ORDER BY`, `LIMIT`, empty query, `DROP`, unknown column, `JOIN`, `HAVING`, compound `WHERE`).
+
 ## 2026-12-30 — `feat/work-lab` (Phase 10 `/work` Engineering in Motion — Local)
 - **Interactive `/work` Lab (`WorkLabExperience.tsx`):** Upgraded `/work` (preserving global header/footer, `HOME › WORK` breadcrumb, SEO/JSON-LD, and `/work/[slug]` case studies) with a 68-strand mouse-reactive canvas particle wave hero (`IntersectionObserver` + `prefers-reduced-motion` gated), category filter pills (`All work`, `Data engineering`, `Analytics`, `Applications`, `AI & ML`), and 6 interactive engineering modules:
   1. **`01 WeatherStream`:** 10 Indian cities, illustrative 24h temperature sparkline with moving marker, 8 clickable stages (`API → Python → Kafka → Bronze → Silver → Gold → Postgres → Streamlit`), Case study, GitHub, and live dashboard (`https://weatherstreamapi.streamlit.app/`) links.
