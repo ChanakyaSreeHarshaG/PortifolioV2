@@ -241,7 +241,7 @@ export function HeroSection() {
 
       {/* Lower corners (left: Explore work, right: Location) */}
       <div ref={footRef} className="ed-hero-v2-footer z-40">
-        <a href="#work" className="ed-hero-v2-explore group">
+        <a href="#two-worlds" className="ed-hero-v2-explore group">
           <span>Explore work</span>
           <ArrowDown
             className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"

@@ -5,6 +5,7 @@ import { PROJECTS } from "@/data/projects";
 import { SITE_URL } from "@/lib/site";
 import { Breadcrumbs, StatusIndicator } from "@/components/ui/EditorialPrimitives";
 import { WeatherPipelineDiagram } from "@/components/visualizations/ProjectDiagram";
+import { WorkInteractiveLab } from "@/components/visualizations/WorkInteractiveLab";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -34,7 +35,7 @@ export default function WorkPage() {
           __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c"),
         }}
       />
-      <section className="ed-section">
+      <section className="ed-section pb-12 md:pb-16">
         <div className="ed-wrap">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Work" }]} />
           <h1 className="ed-h2">
@@ -48,9 +49,16 @@ export default function WorkPage() {
             </Link>
             .
           </p>
+        </div>
+      </section>
 
+      {/* Interactive engineering lab (WeatherStream, DineDash, SQL Warehouse, SQL Terminal Pro) */}
+      <WorkInteractiveLab />
+
+      <section className="ed-section pt-14 md:pt-20">
+        <div className="ed-wrap">
           {/* Featured WeatherStream */}
-          <article className="mt-14 grid grid-cols-1 items-center gap-8 border-y border-[#383838] py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
+          <article className="grid grid-cols-1 items-center gap-8 border-y border-[#383838] py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
             <div className="lg:col-span-7">
               <WeatherPipelineDiagram />
             </div>

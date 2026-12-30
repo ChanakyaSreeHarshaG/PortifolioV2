@@ -14,6 +14,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ["Python", "Apache Kafka", "Medallion Architecture", "Parquet", "PostgreSQL", "Streamlit"],
     featuredOrder: 1,
     isFeatured: true,
+    liveUrl: "https://weatherstreamapi.streamlit.app/",
     githubUrl: "https://github.com/ChanakyaSreeHarshaG/WeatherStream",
     diagramType: "weatherstream",
     overview:

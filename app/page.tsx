@@ -1,5 +1,6 @@
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AboutSection } from "@/components/sections/AboutSection";
+import { TwoWorldsSection } from "@/components/sections/TwoWorldsSection";
 import { SozoConnectsSection } from "@/components/sections/SozoConnectsSection";
 import { SozoCreamSection } from "@/components/sections/SozoCreamSection";
 import { SelectedWorkSection } from "@/components/sections/SelectedWorkSection";
@@ -48,6 +49,7 @@ export default function HomePage() {
       />
       <HeroSection />
       <AboutSection />
+      <TwoWorldsSection />
       <SozoConnectsSection />
       <SozoCreamSection />
       <SelectedWorkSection />

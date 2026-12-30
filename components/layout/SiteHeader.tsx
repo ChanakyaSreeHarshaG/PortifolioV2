@@ -5,9 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { NAV_LINKS, RESUME_URL } from "@/lib/site";
+import { useRouteTransition } from "@/components/layout/RouteTransitionProvider";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { navigateWithWipe } = useRouteTransition();
   const [menuState, setMenuState] = useState<{ open: boolean; path: string }>({
     open: false,
     path: pathname,
@@ -25,6 +27,33 @@ export function SiteHeader() {
       const currentlyOpen = prev.open && prev.path === pathname;
       return { open: !currentlyOpen, path: pathname };
     });
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+    closeAfter = false
+  ) => {
+    if (closeAfter) closeMenu();
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    if (href === "/work" || href === "/ventures") {
+      const normCurrent = pathname.replace(/\/$/, "") || "/";
+      if (normCurrent !== href) {
+        e.preventDefault();
+        navigateWithWipe(href, {
+          direction: href === "/ventures" ? "right" : "left",
+          color: href === "/ventures" ? "#ac2431" : "#112932",
+        });
+      }
+    } else if (href === "/" && pathname !== "/") {
+      e.preventDefault();
+      navigateWithWipe("/", {
+        direction: pathname.startsWith("/ventures") ? "left" : "right",
+        color: "#0a0a0a",
+      });
+    }
+  };
 
   // Track scroll for opaque hairline border
   useEffect(() => {
@@ -126,6 +155,7 @@ export function SiteHeader() {
       <div className="ed-wrap flex h-[68px] items-center justify-between gap-4 md:h-[74px]">
         <Link
           href="/"
+          onClick={(e) => handleNavClick(e, "/")}
           aria-label="Chanakya Sree Harsha — Home"
           className="font-display inline-flex min-h-[44px] items-center text-[1.4rem] font-bold tracking-[-0.06em]"
         >
@@ -142,6 +172,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={(e) => handleNavClick(e, link.href)}
                 aria-current={active ? "page" : undefined}
                 className={[
                   "inline-flex min-h-[44px] items-center text-[0.9rem] font-medium transition-colors",
@@ -237,7 +268,7 @@ export function SiteHeader() {
                   ref={idx === 0 ? firstMenuLinkRef : undefined}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  onClick={closeMenu}
+                  onClick={(e) => handleNavClick(e, link.href, true)}
                   className={[
                     "font-display flex min-h-[60px] items-center justify-between border-b border-[#242424] py-4 text-[1.9rem] font-bold tracking-[-0.04em]",
                     active ? "text-[#ff6675]" : "text-[#f2efe8]",

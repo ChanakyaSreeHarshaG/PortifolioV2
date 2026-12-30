@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, FileSpreadsheet, FileText, RotateCcw } from "lucide-react";
 import { FLAGSHIP_DEMO_STAGES } from "@/data/ventures";
 
 export function ConnectsDemo() {
   const [stageIndex, setStageIndex] = useState(0);
+  const reduced = useReducedMotion();
   const current = FLAGSHIP_DEMO_STAGES[stageIndex];
   const isFirst = stageIndex === 0;
   const isLast = stageIndex === FLAGSHIP_DEMO_STAGES.length - 1;
@@ -54,7 +56,15 @@ export function ConnectsDemo() {
 
       {/* Stage content area */}
       <div className="min-h-[272px] px-4 py-6 sm:px-5 sm:py-7" aria-live="polite">
-        <h3 className="font-display text-[1.25rem] font-bold tracking-[-0.02em] text-[#f2efe8]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.id}
+            initial={reduced ? false : { opacity: 0.2, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            <h3 className="font-display text-[1.25rem] font-bold tracking-[-0.02em] text-[#f2efe8]">
           {current.title}
         </h3>
         <p className="mt-2 max-w-[54ch] text-[0.9rem] leading-[1.55] text-[#b8b3ad]">
@@ -162,6 +172,8 @@ export function ConnectsDemo() {
             </pre>
           </div>
         )}
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       {/* Footer step navigation */}

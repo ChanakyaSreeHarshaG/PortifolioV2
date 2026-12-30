@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Inter } from "next/font/google";
+import { Space_Grotesk, Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { RouteTransitionProvider } from "@/components/layout/RouteTransitionProvider";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -21,6 +22,14 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -79,15 +88,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} dark`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${newsreader.variable} dark`}
     >
       <body className="min-h-screen bg-[#0a0a0a] text-[#f2efe8] antialiased">
-        <a href="#main-content" className="ed-skip-link">
-          Skip to main content
-        </a>
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <RouteTransitionProvider>
+          <a href="#main-content" className="ed-skip-link">
+            Skip to main content
+          </a>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </RouteTransitionProvider>
       </body>
     </html>
   );

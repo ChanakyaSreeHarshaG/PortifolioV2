@@ -1,5 +1,10 @@
+"use client";
+
+import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { useRouteTransition } from "@/components/layout/RouteTransitionProvider";
 
 export function StatusIndicator({
   label,
@@ -36,6 +41,24 @@ export function Breadcrumbs({
   items: { label: string; href?: string }[];
   cream?: boolean;
 }) {
+  const pathname = usePathname();
+  const { navigateWithWipe } = useRouteTransition();
+
+  const handleBreadcrumbClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    const isReverseFromVentures = pathname.startsWith("/ventures");
+    e.preventDefault();
+    navigateWithWipe(href, {
+      direction: isReverseFromVentures ? "left" : "right",
+      color: href === "/ventures" ? "#ac2431" : href === "/work" ? "#112932" : "#0a0a0a",
+    });
+  };
+
   return (
     <nav aria-label="Breadcrumb" className="mb-8">
       <ol
@@ -48,6 +71,7 @@ export function Breadcrumbs({
             {item.href ? (
               <Link
                 href={item.href}
+                onClick={(e) => handleBreadcrumbClick(e, item.href!)}
                 className={
                   cream
                     ? "hover:text-[#171717] transition-colors"
