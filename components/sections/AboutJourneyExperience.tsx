@@ -4,7 +4,10 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, RotateCcw } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/EditorialPrimitives";
+import { CertificatePreviewModal } from "@/components/ui/CertificatePreviewModal";
+import { FEATURED_CREDENTIALS } from "@/data/credentials";
 import { PROFILE } from "@/data/profile";
+import type { CredentialItem } from "@/data/types";
 
 type Chapter = {
   id: string;
@@ -55,58 +58,6 @@ const CHAPTERS: Chapter[] = [
     headline: "Structured intake to export.",
     body: "Right now I’m building SOZO Connects — my flagship product currently in development to help structure financial statements, highlight fields for review, and prepare accounting-ready output. Alongside it, SOZO builds websites, apps, and UI/UX systems.",
     cta: { label: "Explore SOZO Connects", href: "/ventures/sozo-connects" },
-  },
-];
-
-type CredentialEntry = {
-  code: string;
-  title: string;
-  issuer: string;
-  date: string;
-  desc: string;
-  group: "certification" | "language";
-};
-
-const CREDENTIAL_SUMMARIES: CredentialEntry[] = [
-  {
-    code: "DP-700",
-    title: "Fabric Data Engineer Associate",
-    issuer: "Microsoft",
-    date: "2026",
-    desc: "Building data pipelines, transforming data, and monitoring workloads in Microsoft Fabric.",
-    group: "certification",
-  },
-  {
-    code: "PL-300",
-    title: "Power BI Data Analyst Associate",
-    issuer: "Microsoft",
-    date: "2026",
-    desc: "Preparing data, modeling relationships, and designing interactive Power BI reports.",
-    group: "certification",
-  },
-  {
-    code: "OCI",
-    title: "Generative AI Professional",
-    issuer: "Oracle Cloud Infrastructure",
-    date: "2024",
-    desc: "Generative AI models and their practical application on Oracle Cloud Infrastructure.",
-    group: "certification",
-  },
-  {
-    code: "NPTEL",
-    title: "Data Analytics with Python",
-    issuer: "NPTEL",
-    date: "2024",
-    desc: "Using Python for statistical analysis and exploring patterns across structured datasets.",
-    group: "certification",
-  },
-  {
-    code: "IELTS",
-    title: "English Language Qualification",
-    issuer: "IELTS",
-    date: "Band 7.0 / 9.0",
-    desc: "English proficiency across listening, reading, writing, and speaking.",
-    group: "language",
   },
 ];
 
@@ -215,23 +166,25 @@ export function AboutJourneyExperience() {
   const [chapterIdx, setChapterIdx] = useState(0);
   const [credIdx, setCredIdx] = useState(0);
   const [toolIdx, setToolIdx] = useState(1); // Start on Kafka matching reference
+  const [previewCred, setPreviewCred] = useState<CredentialItem | null>(null);
 
   const svgRef = useRef<SVGSVGElement>(null);
   const noteRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLElement>(null);
+  const aboutViewBtnRef = useRef<HTMLButtonElement>(null);
   const useRefPanel = useRef<HTMLElement>(null);
 
   const chapterPaths = useMemo(() => buildChapterPaths(chapterIdx), [chapterIdx]);
   const chapter = CHAPTERS[chapterIdx];
-  const cred = CREDENTIAL_SUMMARIES[credIdx];
+  const cred = FEATURED_CREDENTIALS[credIdx];
   const tool = TOOL_MAP[toolIdx];
 
-  const techCerts = CREDENTIAL_SUMMARIES.map((c, idx) => ({ ...c, idx })).filter(
-    (c) => c.group === "certification"
+  const techCerts = FEATURED_CREDENTIALS.map((c, idx) => ({ ...c, idx })).filter(
+    (c) => c.category === "certification"
   );
-  const langCerts = CREDENTIAL_SUMMARIES.map((c, idx) => ({ ...c, idx })).filter(
-    (c) => c.group === "language"
+  const langCerts = FEATURED_CREDENTIALS.map((c, idx) => ({ ...c, idx })).filter(
+    (c) => c.category === "language"
   );
 
   // Animate 31-strand crimson SVG linework (850ms duration, 14ms stagger) + 410ms copy reveal
@@ -669,7 +622,7 @@ export function AboutJourneyExperience() {
                         {c.code}
                       </span>
                       <span className="font-display font-semibold tracking-[-0.02em]">
-                        {c.title}
+                        {c.shortTitle}
                       </span>
                       {active && (
                         <ArrowUpRight className="ml-auto h-4 w-4 shrink-0" aria-hidden="true" />
@@ -687,7 +640,7 @@ export function AboutJourneyExperience() {
                   const active = c.idx === credIdx;
                   return (
                     <button
-                      key={c.code}
+                      key={c.id}
                       type="button"
                       aria-pressed={active}
                       onClick={() => selectCred(c.idx)}
@@ -700,7 +653,7 @@ export function AboutJourneyExperience() {
                         {c.code}
                       </span>
                       <span className="font-display font-semibold tracking-[-0.02em]">
-                        {c.title}
+                        {c.shortTitle}
                       </span>
                       {active && (
                         <ArrowUpRight className="ml-auto h-4 w-4 shrink-0" aria-hidden="true" />
@@ -709,14 +662,9 @@ export function AboutJourneyExperience() {
                   );
                 })}
               </div>
-
-              <p className="mt-4 text-xs text-[#9b9892]">
-                Typographic summaries of approved qualifications — not issued certificate scans or
-                badge images.
-              </p>
             </div>
 
-            {/* Double-bordered cream typographic card with rotating crimson spirograph */}
+            {/* Double-bordered cream editorial card with rotating crimson spirograph */}
             <article
               ref={paperRef}
               aria-live="polite"
@@ -726,7 +674,7 @@ export function AboutJourneyExperience() {
                 viewBox="-120 -120 240 240"
                 aria-hidden="true"
                 fill="none"
-                stroke="#b22531"
+                stroke={cred.accentHex ?? "#b22531"}
                 strokeWidth="0.9"
                 className="pointer-events-none absolute -top-[18%] -right-[12%] -z-10 w-[56%] opacity-25"
               >
@@ -742,23 +690,75 @@ export function AboutJourneyExperience() {
 
               <div>
                 <p className="font-mono text-xs font-semibold tracking-[0.1em] text-[#4d443e] uppercase">
-                  {cred.issuer}
+                  {cred.issuerFull} &nbsp;·&nbsp; {cred.kindLabel}
                 </p>
-                <h3 className="mt-3 max-w-[14ch] font-serif text-[clamp(2rem,3.4vw,3.8rem)] leading-[0.98] font-normal tracking-[-0.045em] text-[#151515]">
-                  {cred.title}
+                <h3 className="mt-3 max-w-[15ch] font-serif text-[clamp(2rem,3.4vw,3.8rem)] leading-[0.98] font-normal tracking-[-0.045em] text-[#151515]">
+                  {cred.shortTitle}
                 </h3>
-                <p className="mt-5 max-w-[36ch] text-[clamp(0.95rem,1.1vw,1.12rem)] leading-[1.58] text-[#4d443e]">
-                  {cred.desc}
-                </p>
+                {cred.scoreHighlight ? (
+                  <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+                    <p className="font-display text-[clamp(2rem,3.4vw,3.2rem)] leading-none font-bold tracking-[-0.05em] text-[#151515]">
+                      Band {cred.scoreHighlight.value}{" "}
+                      <span className="text-[0.5em] font-medium text-[#56534d]">
+                        {cred.scoreHighlight.outOf}
+                      </span>
+                    </p>
+                    {cred.scoreHighlight.cefr && (
+                      <span className="rounded-[3px] border border-[#151515]/30 px-2.5 py-1 font-mono text-xs font-semibold tracking-[0.08em] text-[#2a2826] uppercase">
+                        {cred.scoreHighlight.cefr}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mt-5 max-w-[36ch] text-[clamp(0.95rem,1.1vw,1.12rem)] leading-[1.58] text-[#4d443e]">
+                    {cred.description}
+                  </p>
+                )}
+
+                {(cred.previewImage || cred.verifyUrl) && (
+                  <div className="mt-6 flex flex-wrap items-center gap-4">
+                    {cred.previewImage && (
+                      <button
+                        ref={aboutViewBtnRef}
+                        type="button"
+                        onClick={() => setPreviewCred(cred)}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#151515] pb-0.5 text-sm font-semibold text-[#151515] transition-colors hover:border-[#b22531] hover:text-[#b22531] cursor-pointer"
+                      >
+                        <span>View certificate</span>
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                    {cred.verifyUrl && (
+                      <a
+                        href={cred.verifyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#151515]/45 pb-0.5 text-sm font-medium text-[#3b3732] transition-colors hover:border-[#b22531] hover:text-[#b22531]"
+                      >
+                        <span>Verify credential</span>
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
 
-              <div className="mt-8 flex items-center justify-between border-t border-[#151515]/20 pt-4 font-mono text-xs font-semibold tracking-[0.08em] text-[#4d443e] uppercase">
-                <span>{cred.code}</span>
-                <span>{cred.date}</span>
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-[#151515]/20 pt-4 font-mono text-xs font-semibold tracking-[0.08em] text-[#4d443e] uppercase">
+                <span style={{ color: cred.accentHex ?? "#4d443e" }}>{cred.code}</span>
+                <span>
+                  {cred.dateLabel}
+                  {cred.expiryDate ? ` · Expires ${cred.expiryDate}` : ""}
+                </span>
               </div>
             </article>
           </div>
         </div>
+
+        <CertificatePreviewModal
+          credential={previewCred}
+          onClose={() => setPreviewCred(null)}
+          triggerRef={aboutViewBtnRef}
+        />
       </section>
 
       {/* 04 · Interactive Tool-to-Project Mapper ("Where I used it.") */}

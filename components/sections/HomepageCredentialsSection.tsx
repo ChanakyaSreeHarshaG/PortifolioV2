@@ -2,67 +2,18 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { FEATURED_CREDENTIALS } from "@/data/credentials";
+import type { CredentialItem } from "@/data/types";
+import { CertificatePreviewModal } from "@/components/ui/CertificatePreviewModal";
 
-type CredCard = {
-  code: string;
-  title: string;
-  issuer: string;
-  date: string;
-  kind: "Certification" | "Language qualification";
-  accentHex: string;
-  artwork: "fabric" | "powerbi" | "oracle" | "nptel" | "ielts";
-};
-
-const CREDS: CredCard[] = [
-  {
-    code: "DP-700",
-    title: "Fabric Data Engineer Associate",
-    issuer: "Microsoft",
-    date: "2026",
-    kind: "Certification",
-    accentHex: "#1b7f79",
-    artwork: "fabric",
-  },
-  {
-    code: "PL-300",
-    title: "Power BI Data Analyst Associate",
-    issuer: "Microsoft",
-    date: "2026",
-    kind: "Certification",
-    accentHex: "#9b7a22",
-    artwork: "powerbi",
-  },
-  {
-    code: "OCI",
-    title: "Generative AI Professional",
-    issuer: "Oracle Cloud Infrastructure",
-    date: "2024",
-    kind: "Certification",
-    accentHex: "#bf2832",
-    artwork: "oracle",
-  },
-  {
-    code: "NPTEL",
-    title: "Data Analytics with Python",
-    issuer: "NPTEL",
-    date: "2024",
-    kind: "Certification",
-    accentHex: "#274b7a",
-    artwork: "nptel",
-  },
-  {
-    code: "IELTS",
-    title: "English Language Qualification",
-    issuer: "IELTS",
-    date: "Band 7.0 / 9.0",
-    kind: "Language qualification",
-    accentHex: "#6f6a61",
-    artwork: "ielts",
-  },
-];
-
-function CredentialArtwork({ type, color }: { type: CredCard["artwork"]; color: string }) {
-  if (type === "ielts") {
+function CredentialArtwork({
+  type,
+  color,
+}: {
+  type?: CredentialItem["artwork"];
+  color: string;
+}) {
+  if (!type || type === "ielts") {
     return null;
   }
 
@@ -129,9 +80,12 @@ function CredentialArtwork({ type, color }: { type: CredCard["artwork"]; color: 
 
 export function HomepageCredentialsSection() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [previewCred, setPreviewCred] = useState<CredentialItem | null>(null);
   const cardRef = useRef<HTMLElement>(null);
+  const viewBtnRef = useRef<HTMLButtonElement>(null);
   const dragStartXRef = useRef<number | null>(null);
-  const cred = CREDS[activeIdx];
+  const cred = FEATURED_CREDENTIALS[activeIdx];
+  const accent = cred.accentHex ?? "#6f6a61";
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -148,10 +102,12 @@ export function HomepageCredentialsSection() {
     return () => anim.cancel();
   }, [activeIdx]);
 
-  const prev = () => setActiveIdx((i) => (i + CREDS.length - 1) % CREDS.length);
-  const next = () => setActiveIdx((i) => (i + 1) % CREDS.length);
+  const prev = () =>
+    setActiveIdx((i) => (i + FEATURED_CREDENTIALS.length - 1) % FEATURED_CREDENTIALS.length);
+  const next = () => setActiveIdx((i) => (i + 1) % FEATURED_CREDENTIALS.length);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (previewCred) return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
       next();
@@ -204,16 +160,16 @@ export function HomepageCredentialsSection() {
             aria-label="Credentials and language qualifications"
             className="mt-8 border-b border-white/20"
           >
-            {CREDS.map((item, idx) => {
+            {FEATURED_CREDENTIALS.map((item, idx) => {
               const active = idx === activeIdx;
               return (
                 <button
-                  key={item.code}
+                  key={item.id}
                   type="button"
                   aria-pressed={active}
                   onClick={() => setActiveIdx(idx)}
                   className={[
-                    "flex min-h-[54px] w-full items-center gap-3.5 border-t border-white/20 py-3.5 text-left text-[clamp(0.96rem,1.3vw,1.35rem)] leading-[1.2] transition-colors duration-200 cursor-pointer",
+                    "flex min-h-[54px] w-full items-center gap-3.5 border-t border-white/20 py-3.5 text-left text-[clamp(0.96rem,1.25vw,1.3rem)] leading-[1.2] transition-colors duration-200 cursor-pointer",
                     active ? "text-[#ff6067]" : "text-[#e9e4da] hover:text-[#ff6067]",
                   ].join(" ")}
                 >
@@ -221,7 +177,7 @@ export function HomepageCredentialsSection() {
                     {item.code}
                   </span>
                   <span className="font-display font-semibold tracking-[-0.02em]">
-                    {item.title}
+                    {item.shortTitle}
                   </span>
                   <span aria-hidden="true" className="ml-auto shrink-0">
                     {active ? (
@@ -236,35 +192,75 @@ export function HomepageCredentialsSection() {
           </div>
         </div>
 
-        {/* Right: Double-bordered cream editorial card with subtle issuer artwork + Prev/Next */}
+        {/* Right: Double-bordered cream editorial card with subtle issuer artwork + actions + Prev/Next */}
         <div className="lg:col-span-7">
           <article
             ref={cardRef}
             aria-live="polite"
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
-            className="theme-cream relative isolate flex min-h-[clamp(280px,24vw,410px)] select-none flex-col justify-between gap-6 overflow-hidden border-[7px] border-double border-[#2a2826] bg-[#f3eee3] p-[clamp(24px,3vw,56px)] text-[#171615] touch-pan-y"
+            className="theme-cream relative isolate flex min-h-[clamp(300px,26vw,430px)] select-none flex-col justify-between gap-6 overflow-hidden border-[7px] border-double border-[#2a2826] bg-[#f3eee3] p-[clamp(24px,3vw,56px)] text-[#171615] touch-pan-y"
           >
-            <CredentialArtwork type={cred.artwork} color={cred.accentHex} />
+            <CredentialArtwork type={cred.artwork} color={accent} />
 
             <div>
               <p className="font-mono text-xs font-semibold tracking-[0.1em] text-[#464039] uppercase">
-                {cred.issuer} &nbsp;·&nbsp; {cred.kind}
+                {cred.issuerFull} &nbsp;·&nbsp; {cred.kindLabel}
               </p>
-              <h3 className="mt-4 max-w-[14ch] font-serif text-[clamp(2rem,3.4vw,3.9rem)] leading-[0.98] font-normal tracking-[-0.045em] text-[#171615]">
-                {cred.title}
+              <h3 className="mt-4 max-w-[15ch] font-serif text-[clamp(2rem,3.4vw,3.9rem)] leading-[0.98] font-normal tracking-[-0.045em] text-[#171615]">
+                {cred.shortTitle}
               </h3>
 
-              {cred.artwork === "ielts" && (
-                <p className="mt-6 font-display text-[clamp(2.4rem,4.4vw,4rem)] leading-none font-bold tracking-[-0.05em] text-[#171615]">
-                  Band 7.0 <span className="text-[0.5em] font-medium text-[#56534d]">/ 9.0</span>
-                </p>
+              {cred.scoreHighlight && (
+                <div className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+                  <p className="font-display text-[clamp(2.4rem,4.4vw,4rem)] leading-none font-bold tracking-[-0.05em] text-[#171615]">
+                    Band {cred.scoreHighlight.value}{" "}
+                    <span className="text-[0.5em] font-medium text-[#56534d]">
+                      {cred.scoreHighlight.outOf}
+                    </span>
+                  </p>
+                  {cred.scoreHighlight.cefr && (
+                    <span className="rounded-[3px] border border-[#171615]/30 px-2.5 py-1 font-mono text-xs font-semibold tracking-[0.08em] text-[#2a2826] uppercase">
+                      {cred.scoreHighlight.cefr}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {(cred.previewImage || cred.verifyUrl) && (
+                <div className="mt-6 flex flex-wrap items-center gap-4">
+                  {cred.previewImage && (
+                    <button
+                      ref={viewBtnRef}
+                      type="button"
+                      onClick={() => setPreviewCred(cred)}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#171615] pb-0.5 text-sm font-semibold text-[#171615] transition-colors hover:border-[#b22531] hover:text-[#b22531] cursor-pointer"
+                    >
+                      <span>View certificate</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+                  {cred.verifyUrl && (
+                    <a
+                      href={cred.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#171615]/45 pb-0.5 text-sm font-medium text-[#3b3732] transition-colors hover:border-[#b22531] hover:text-[#b22531]"
+                    >
+                      <span>Verify credential</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#171615]/20 pt-4 font-mono text-xs font-semibold tracking-[0.09em] text-[#464039] uppercase">
-              <span style={{ color: cred.accentHex }}>{cred.code}</span>
-              <span>{cred.date}</span>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-[#171615]/20 pt-4 font-mono text-xs font-semibold tracking-[0.08em] text-[#464039] uppercase">
+              <span style={{ color: accent }}>{cred.code}</span>
+              <span>
+                {cred.dateLabel}
+                {cred.expiryDate ? ` · Expires ${cred.expiryDate}` : ""}
+              </span>
             </div>
           </article>
 
@@ -278,7 +274,7 @@ export function HomepageCredentialsSection() {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <span className="font-mono text-xs tabular-nums tracking-[0.12em] text-[#aca9a5]">
-              0{activeIdx + 1} / 0{CREDS.length}
+              0{activeIdx + 1} / 0{FEATURED_CREDENTIALS.length}
             </span>
             <button
               type="button"
@@ -291,6 +287,12 @@ export function HomepageCredentialsSection() {
           </div>
         </div>
       </div>
+
+      <CertificatePreviewModal
+        credential={previewCred}
+        onClose={() => setPreviewCred(null)}
+        triggerRef={viewBtnRef}
+      />
     </section>
   );
 }

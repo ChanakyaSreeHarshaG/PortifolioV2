@@ -61,10 +61,31 @@ export interface TimelineItem {
 }
 
 export interface CredentialItem {
+  id: string;
+  code: string;
   title: string;
+  shortTitle: string;
   issuer: string;
+  issuerFull: string;
   year?: string;
+  dateLabel: string;
+  earnedDate?: string;
+  expiryDate?: string;
+  description?: string;
   category: "certification" | "language" | "volunteering";
+  kindLabel: "Certification" | "Language qualification" | "Community volunteering";
+  accentHex?: string;
+  artwork?: "fabric" | "powerbi" | "oracle" | "nptel" | "ielts";
+  scoreHighlight?: {
+    label: string;
+    value: string;
+    outOf: string;
+    cefr?: string;
+  };
+  previewImage?: string;
+  previewAlt?: string;
+  privacyNote?: string;
+  verifyUrl?: string;
 }
 
 export interface EcosystemCategory {

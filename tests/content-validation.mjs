@@ -114,3 +114,49 @@ test("required public assets exist and stay within budget", () => {
   assert.ok(fs.existsSync(resume), "Public résumé PDF missing");
   assert.ok(!fs.existsSync(path.join(ROOT, "mydata.txt")), "Stale mydata.txt must be removed");
 });
+
+test("featured credentials order, expiry removal, and preview privacy guardrails", () => {
+  const credsSrc = fs.readFileSync(path.join(ROOT, "data/credentials.ts"), "utf8");
+  const expectedIds = ["dp-700", "pl-300", "oci-ds-2025", "nptel-dap-2024", "ielts-academic"];
+  const actualIds = [...credsSrc.matchAll(/id:\s*"([^"]+)"/g)].map((m) => m[1]).slice(0, 5);
+  assert.deepEqual(actualIds, expectedIds, "Featured credential order must stay locked");
+  assert.ok(
+    !/Generative AI Professional/i.test(credsSrc),
+    "Expired Oracle Generative AI Professional must not appear in featured credentials"
+  );
+
+  // Ensure no sensitive credential numbers, roll numbers, or local Windows paths leak in source
+  const forbiddenIds = [
+    "9491B9FC7E66B1F1",
+    "70C49B-Q68688",
+    "20D6ED45E7BD7847",
+    "D843DE-A39C93",
+    "100754188OCI25DSOCP",
+    "100754188OCI2024GAIOCP",
+    "NPTEL24CS20S1057406742",
+  ];
+  for (const file of activeSources) {
+    const content = fs.readFileSync(file, "utf8");
+    for (const token of forbiddenIds) {
+      assert.ok(
+        !content.includes(token),
+        `Private credential identifier leaked in ${path.relative(ROOT, file)}`
+      );
+    }
+  }
+
+  // Ensure public/images/credentials contains ONLY the 4 sanitized WebP previews (zero PDFs, zero IELTS)
+  const credDir = path.join(ROOT, "public/images/credentials");
+  assert.ok(fs.existsSync(credDir), "Sanitized credentials preview directory missing");
+  const files = fs.readdirSync(credDir).sort();
+  assert.deepEqual(
+    files,
+    [
+      "dp-700-preview.webp",
+      "nptel-data-analytics-preview.webp",
+      "oracle-ds-preview.webp",
+      "pl-300-preview.webp",
+    ],
+    `Unexpected files in public/images/credentials: ${files.join(", ")}`
+  );
+});
