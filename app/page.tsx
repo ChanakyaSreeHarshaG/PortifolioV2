@@ -1,5 +1,8 @@
 import { HeroAboutScrollStage } from "@/components/sections/HeroAboutScrollStage";
 import { TwoWorldsSection } from "@/components/sections/TwoWorldsSection";
+import { HomepageEcosystemSection } from "@/components/sections/HomepageEcosystemSection";
+import { HomepageJourneySection } from "@/components/sections/HomepageJourneySection";
+import { HomepageCredentialsSection } from "@/components/sections/HomepageCredentialsSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { PROFILE } from "@/data/profile";
 import { SITE_URL } from "@/lib/site";
@@ -43,6 +46,9 @@ export default function HomePage() {
       />
       <HeroAboutScrollStage />
       <TwoWorldsSection />
+      <HomepageEcosystemSection />
+      <HomepageJourneySection />
+      <HomepageCredentialsSection />
       <ContactSection />
     </main>
   );

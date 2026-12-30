@@ -501,11 +501,57 @@
   .ed-dash-flow {
     animation: edDashPass 1.4s linear 2;
   }
+
+  /* Homepage Bridge: animated network connectors + 40s monochrome marquee */
+  .ed-net-flow {
+    animation: edNetFlow 1.8s linear 2;
+  }
+
+  .ed-marquee-window {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+
+  .ed-marquee-belt {
+    animation: edMarqueeRoll 40s linear infinite;
+  }
+
+  .ed-marquee-strip:hover .ed-marquee-belt,
+  .ed-marquee-strip.is-paused .ed-marquee-belt {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes edDashPass {
   to {
     stroke-dashoffset: -44;
+  }
+}
+
+@keyframes edNetFlow {
+  to {
+    stroke-dashoffset: -52;
+  }
+}
+
+@keyframes edMarqueeRoll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-marquee-window {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .ed-marquee-belt {
+    animation: none !important;
+  }
+  .ed-marquee-duplicate,
+  .ed-marquee-toggle {
+    display: none !important;
   }
 }
 
