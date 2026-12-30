@@ -1,10 +1,5 @@
 import { HeroAboutScrollStage } from "@/components/sections/HeroAboutScrollStage";
 import { TwoWorldsSection } from "@/components/sections/TwoWorldsSection";
-import { SozoConnectsSection } from "@/components/sections/SozoConnectsSection";
-import { SozoCreamSection } from "@/components/sections/SozoCreamSection";
-import { SelectedWorkSection } from "@/components/sections/SelectedWorkSection";
-import { TechEcosystemSection } from "@/components/sections/TechEcosystemSection";
-import { JourneySection } from "@/components/sections/JourneySection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { PROFILE } from "@/data/profile";
 import { SITE_URL } from "@/lib/site";
@@ -48,11 +43,6 @@ export default function HomePage() {
       />
       <HeroAboutScrollStage />
       <TwoWorldsSection />
-      <SozoConnectsSection />
-      <SozoCreamSection />
-      <SelectedWorkSection />
-      <TechEcosystemSection />
-      <JourneySection />
       <ContactSection />
     </main>
   );

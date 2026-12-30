@@ -6,6 +6,7 @@ import { TIMELINE } from "@/data/experience";
 import { CREDENTIALS } from "@/data/credentials";
 import { RESUME_URL, SITE_URL } from "@/lib/site";
 import { Breadcrumbs } from "@/components/ui/EditorialPrimitives";
+import { TechEcosystemSection } from "@/components/sections/TechEcosystemSection";
 
 export const metadata: Metadata = {
   title: "About",
@@ -133,6 +134,8 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <TechEcosystemSection />
     </main>
   );
 }

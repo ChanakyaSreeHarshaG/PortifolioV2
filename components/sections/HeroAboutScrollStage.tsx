@@ -387,9 +387,9 @@ export function HeroAboutScrollStage() {
             </h2>
             <p className="mt-6 max-w-[44ch] text-[1.08rem] leading-[1.6] text-[#c7c3c0]">
               I build data pipelines and software in Telangana, India. Right now I’m building{" "}
-              <strong className="font-semibold text-white">SOZO Connects</strong>, currently in
-              development to help structure financial statements for review and accounting
-              workflows.
+              <strong className="font-semibold text-white">SOZO Connects</strong>, my flagship
+              product currently in development to help structure financial statements for review
+              and accounting workflows.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-6">
               <Link href="/about" className="ed-inline-link group text-[#f5f1e9]">
@@ -604,9 +604,9 @@ export function HeroAboutScrollStage() {
             className="mt-6 max-w-[42ch] text-[clamp(0.95rem,1.28vw,1.35rem)] leading-[1.58] text-[#c7c3c0] max-[760px]:mt-3 max-[760px]:text-[clamp(0.88rem,2svh,1rem)] max-[760px]:leading-[1.45]"
           >
             I build data pipelines and software in Telangana, India. Right now I’m building{" "}
-            <strong className="font-semibold text-white">SOZO Connects</strong>, currently in
-            development to help structure financial statements for review and accounting
-            workflows.
+            <strong className="font-semibold text-white">SOZO Connects</strong>, my flagship
+            product currently in development to help structure financial statements for review
+            and accounting workflows.
           </motion.p>
 
           <motion.div
