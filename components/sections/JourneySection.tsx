@@ -19,12 +19,8 @@ export function JourneySection() {
 
         <ol className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
           {TIMELINE.map((entry, idx) => (
-            <RevealBlock
-              key={entry.period}
-              delay={idx * 0.06}
-              className="border-t border-[#5a5a5a] pt-6"
-            >
-              <li>
+            <li key={entry.period} className="border-t border-[#5a5a5a] pt-6">
+              <RevealBlock delay={idx * 0.06}>
                 <p className="font-display text-[clamp(1.75rem,3vw,2.6rem)] leading-[1] font-bold tracking-[-0.04em] text-[#f2efe8]">
                   {entry.period}
                 </p>
@@ -47,8 +43,8 @@ export function JourneySection() {
                     ))}
                   </ul>
                 )}
-              </li>
-            </RevealBlock>
+              </RevealBlock>
+            </li>
           ))}
         </ol>
 

@@ -68,10 +68,10 @@ export function HeroSection() {
                 href={RESUME_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Open résumé PDF in a new tab"
                 className="ed-btn"
               >
                 <span>Résumé (PDF)</span>
+                <span className="sr-only"> (opens in a new tab)</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>

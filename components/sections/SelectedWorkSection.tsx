@@ -75,10 +75,10 @@ export function SelectedWorkSection() {
                   href={featured.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Open WeatherStream repository on GitHub (new tab)"
                   className="ed-inline-link"
                 >
                   <span>GitHub</span>
+                  <span className="sr-only"> — WeatherStream repository (opens in a new tab)</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               )}

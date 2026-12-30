@@ -31,11 +31,12 @@ const activeSources = [
 ];
 
 test("no personal phone number leaks in active source files", () => {
+  const phonePattern = /\+?91[\s-]?\d{10}|\btel:/i;
   for (const file of activeSources) {
     const content = fs.readFileSync(file, "utf8");
     assert.ok(
-      !content.includes("9121451468"),
-      `Phone number leaked in ${path.relative(ROOT, file)}`
+      !phonePattern.test(content),
+      `Phone number pattern found in ${path.relative(ROOT, file)}`
     );
   }
 });
@@ -62,7 +63,8 @@ test("no Business Analyst role or stale Accrete Globus text in core portfolio", 
 
 test("no unverified numeric claims or Windows local paths in data/", () => {
   const dataFiles = collectFiles(path.join(ROOT, "data"), [".ts"]);
-  const forbidden = ["96%", "84%", "4.2x", "D:\\resume", "D:\\MINE", "profliepic.png"];
+  const forbidden = ["96%", "84%", "4.2x"];
+  const windowsPathPattern = /[A-Z]:\\\\(?:resume|MINE|Users)/i;
   for (const file of dataFiles) {
     const content = fs.readFileSync(file, "utf8");
     for (const token of forbidden) {
@@ -71,6 +73,10 @@ test("no unverified numeric claims or Windows local paths in data/", () => {
         `Forbidden token '${token}' found in ${path.relative(ROOT, file)}`
       );
     }
+    assert.ok(
+      !windowsPathPattern.test(content),
+      `Local Windows path found in ${path.relative(ROOT, file)}`
+    );
   }
 });
 

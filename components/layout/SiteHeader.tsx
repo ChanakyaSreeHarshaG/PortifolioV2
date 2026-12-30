@@ -161,7 +161,6 @@ export function SiteHeader() {
             href={RESUME_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open résumé PDF in a new tab"
             className={[
               "inline-flex min-h-[44px] items-center gap-1.5 border px-4 text-[0.86rem] font-semibold transition-colors",
               creamActive
@@ -170,6 +169,7 @@ export function SiteHeader() {
             ].join(" ")}
           >
             <span>Résumé</span>
+            <span className="sr-only"> (opens PDF in a new tab)</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </nav>
@@ -180,7 +180,6 @@ export function SiteHeader() {
             href={RESUME_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open résumé PDF in a new tab"
             className={[
               "inline-flex min-h-[44px] items-center gap-1 border px-3 text-[0.82rem] font-semibold transition-colors",
               creamActive
@@ -189,6 +188,7 @@ export function SiteHeader() {
             ].join(" ")}
           >
             <span>Résumé</span>
+            <span className="sr-only"> (opens PDF in a new tab)</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
 
