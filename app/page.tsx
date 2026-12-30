@@ -1,5 +1,4 @@
-import { HeroSection } from "@/components/sections/HeroSection";
-import { AboutSection } from "@/components/sections/AboutSection";
+import { HeroAboutScrollStage } from "@/components/sections/HeroAboutScrollStage";
 import { TwoWorldsSection } from "@/components/sections/TwoWorldsSection";
 import { SozoConnectsSection } from "@/components/sections/SozoConnectsSection";
 import { SozoCreamSection } from "@/components/sections/SozoCreamSection";
@@ -47,8 +46,7 @@ export default function HomePage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <HeroSection />
-      <AboutSection />
+      <HeroAboutScrollStage />
       <TwoWorldsSection />
       <SozoConnectsSection />
       <SozoCreamSection />
