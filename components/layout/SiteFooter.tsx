@@ -7,9 +7,9 @@ export function SiteFooter() {
     <footer className="border-t border-[#242424] bg-[#0a0a0a] text-[#a5a5a5]">
       <div className="ed-wrap flex flex-col gap-6 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-medium text-[#f2efe8]">{PROFILE.fullName}</p>
+          <p className="font-medium text-[#f2efe8]">© 2026 {PROFILE.fullName}</p>
           <p className="mt-1 text-xs text-[#a5a5a5]">
-            {PROFILE.location} · Built with editorial restraint
+            {PROFILE.location} · All rights reserved
           </p>
         </div>
 
