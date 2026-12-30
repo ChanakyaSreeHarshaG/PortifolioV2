@@ -496,6 +496,17 @@
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
+
+  /* Phase 8 dashed explanatory flow diagram */
+  .ed-dash-flow {
+    animation: edDashPass 1.4s linear 2;
+  }
+}
+
+@keyframes edDashPass {
+  to {
+    stroke-dashoffset: -44;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
