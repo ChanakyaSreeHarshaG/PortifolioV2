@@ -10,6 +10,7 @@ export const SITE_DESCRIPTION =
 export const NAV_LINKS = [
   { label: "Work", href: "/work" },
   { label: "Ventures", href: "/ventures" },
+  { label: "Roadmaps", href: "/roadmaps" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;
