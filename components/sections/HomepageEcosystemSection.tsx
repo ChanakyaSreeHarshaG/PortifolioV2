@@ -21,7 +21,7 @@ const CATEGORIES: EcosystemCat[] = [
     name: "Data engineering",
     nodes: ["Kafka", "PostgreSQL", "ETL", "Databricks", "Medallion", "SQL Server"],
     example:
-      "In WeatherStream, I move weather observations through Kafka and validate records with SQL before they reach the dashboard.",
+      "In WeatherStream and DineDash, I build Python and Kafka ingestion pipelines with Medallion transformations and SQL validation.",
     linkLabel: "WeatherStream",
     href: "/work/weatherstream",
   },
@@ -163,10 +163,28 @@ export function HomepageEcosystemSection() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [focusPaused, setFocusPaused] = useState(false);
+  const [marqueeVisible, setMarqueeVisible] = useState(true);
 
+  const marqueeRef = useRef<HTMLDivElement>(null);
   const networkRef = useRef<SVGSVGElement>(null);
   const exampleRef = useRef<HTMLElement>(null);
   const cat = CATEGORIES[activeIdx];
+
+  // Pause marquee animation automatically when off-screen to save GPU/CPU
+  useEffect(() => {
+    const el = marqueeRef.current;
+    if (!el || !("IntersectionObserver" in window)) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setMarqueeVisible(entry.isIntersecting);
+        }
+      },
+      { threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Subtle fade/slide on category change (respects prefers-reduced-motion)
   useEffect(() => {
@@ -208,7 +226,7 @@ export function HomepageEcosystemSection() {
     return { label, x, y, pathD };
   });
 
-  const stripPaused = paused || focusPaused;
+  const stripPaused = paused || focusPaused || !marqueeVisible;
 
   return (
     <div id="tech" className="border-t border-[#262626] bg-[#0a0a0a] text-[#f2efe6]">
@@ -350,8 +368,9 @@ export function HomepageEcosystemSection() {
         </div>
       </section>
 
-      {/* Monochrome technology marquee strip (~40s cycle, pauses on hover/focus, accessible control) */}
+      {/* Monochrome technology marquee strip (~40s cycle, pauses on hover/focus/offscreen, accessible control) */}
       <div
+        ref={marqueeRef}
         className={`ed-marquee-strip flex items-center border-y border-[#303030] bg-[#131313] text-[#c0bdb8] ${
           stripPaused ? "is-paused" : ""
         }`}

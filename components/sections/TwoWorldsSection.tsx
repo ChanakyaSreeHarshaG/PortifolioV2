@@ -32,11 +32,15 @@ export function TwoWorldsSection() {
             { transform: `translateY(${SIGNAL_STRANDS[i]?.shift ?? 0}px)` },
             { transform: "translateY(0)" },
           ],
-          { duration: 2800, delay: i * 32, easing: "ease-in-out", iterations: 1 }
+          { duration: 2400, delay: i * 26, easing: "ease-in-out", iterations: 1 }
         );
       })
       .filter((a): a is Animation => a !== null);
   };
+
+  const canHover = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -72,11 +76,12 @@ export function TwoWorldsSection() {
     navigateWithWipe(href, { direction, color });
   };
 
+  // Gentler 50% -> ~55% desktop expansion (1.22fr : 1fr)
   const gridColsClass =
     activeSide === "work"
-      ? "md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]"
+      ? "md:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)]"
       : activeSide === "ventures"
-        ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]"
+        ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.22fr)]"
         : "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]";
 
   return (
@@ -102,9 +107,9 @@ export function TwoWorldsSection() {
         </p>
       </div>
 
-      {/* Expanding Split Panels (hover/focus expands on desktop over 500ms; stacks on mobile) */}
+      {/* Expanding Split Panels (gentle 55/45 expansion over 450ms ease-out; disabled on touch) */}
       <div
-        className={`grid grid-cols-1 transition-[grid-template-columns] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${gridColsClass}`}
+        className={`grid grid-cols-1 transition-[grid-template-columns] duration-[450ms] ease-out ${gridColsClass}`}
         onPointerLeave={() => setActiveSide("none")}
       >
         {/* Left Panel: Work / Engineering */}
@@ -112,8 +117,10 @@ export function TwoWorldsSection() {
           href="/work"
           onClick={(e) => handlePanelClick(e, "/work", "left", "#112932")}
           onPointerEnter={() => {
-            setActiveSide("work");
-            triggerWaves();
+            if (canHover()) {
+              setActiveSide("work");
+              triggerWaves();
+            }
           }}
           onFocus={() => {
             setActiveSide("work");
@@ -122,6 +129,11 @@ export function TwoWorldsSection() {
           onBlur={() => setActiveSide("none")}
           className="group relative isolate flex min-h-[380px] flex-col justify-between overflow-hidden bg-[radial-gradient(ellipse_at_45%_60%,#0d2732,#080c11_74%)] p-[clamp(28px,3.6vw,64px)] text-[#ebf7ff] focus-visible:outline-offset-[-6px] md:min-h-[58svh] md:max-h-[600px]"
         >
+          {/* Restrained highlight sweeping gently across wave panel on hover */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(147,233,250,0.09)_50%,transparent_75%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100"
+          />
           <div className="relative z-10">
             <span className="font-mono text-xs font-semibold tracking-[0.12em] text-[#93e9fa] uppercase">
               Projects
@@ -133,8 +145,8 @@ export function TwoWorldsSection() {
 
           <div
             aria-hidden="true"
-            className={`relative my-4 grid h-[175px] place-items-center transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] md:h-[26vh] md:max-h-[290px] ${
-              activeSide === "work" ? "scale-[1.09]" : "group-hover:scale-[1.07]"
+            className={`relative my-4 grid h-[175px] place-items-center transition-transform duration-500 ease-out md:h-[26vh] md:max-h-[290px] ${
+              activeSide === "work" ? "scale-[1.05]" : "group-hover:scale-[1.04]"
             }`}
           >
             <svg
@@ -149,8 +161,9 @@ export function TwoWorldsSection() {
                   d={strand.d}
                   fill="none"
                   stroke={strand.stroke}
-                  strokeOpacity={0.66}
-                  strokeWidth={1.1}
+                  strokeOpacity={activeSide === "work" ? 0.85 : 0.66}
+                  strokeWidth={activeSide === "work" ? 1.25 : 1.1}
+                  className="transition-[stroke-opacity,stroke-width] duration-300"
                 />
               ))}
             </svg>
@@ -158,7 +171,7 @@ export function TwoWorldsSection() {
 
           <div className="relative z-10 flex items-center justify-between text-[clamp(0.95rem,1.25vw,1.35rem)] font-medium">
             <span>Explore the data lab</span>
-            <span className="grid h-12 w-12 place-items-center rounded-full border border-[#ebf7ff]/70 text-xl transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:rotate-45 group-focus-visible:rotate-45">
+            <span className="grid h-12 w-12 place-items-center rounded-full border border-[#ebf7ff]/70 text-xl transition-transform duration-300 ease-out group-hover:translate-x-[5px] group-focus-visible:translate-x-[5px]">
               ↗
             </span>
           </div>
@@ -168,7 +181,9 @@ export function TwoWorldsSection() {
         <Link
           href="/ventures"
           onClick={(e) => handlePanelClick(e, "/ventures", "right", "#ac2431")}
-          onPointerEnter={() => setActiveSide("ventures")}
+          onPointerEnter={() => {
+            if (canHover()) setActiveSide("ventures");
+          }}
           onFocus={() => setActiveSide("ventures")}
           onBlur={() => setActiveSide("none")}
           className="theme-cream group relative isolate flex min-h-[380px] flex-col justify-between overflow-hidden bg-[#f1eee5] p-[clamp(28px,3.6vw,64px)] text-[#181713] focus-visible:outline-offset-[-6px] md:min-h-[58svh] md:max-h-[600px]"
@@ -182,35 +197,38 @@ export function TwoWorldsSection() {
             </h3>
           </div>
 
-          {/* Fanned editorial cards matching Phase-6-Motion.html */}
+          {/* Fanned editorial cards with subtle depth/rotation */}
           <div
             aria-hidden="true"
-            className={`relative my-4 grid h-[175px] place-items-center transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] md:h-[26vh] md:max-h-[290px] ${
-              activeSide === "ventures" ? "scale-[1.08]" : "group-hover:scale-[1.06]"
+            className={`relative my-4 grid h-[175px] place-items-center transition-transform duration-500 ease-out md:h-[26vh] md:max-h-[290px] ${
+              activeSide === "ventures" ? "scale-[1.05]" : "group-hover:scale-[1.04]"
             }`}
           >
             <div
-              className={`absolute h-[79%] w-[54%] max-w-[265px] rounded-[5px] bg-[#b2aba0] shadow-[0_10px_26px_rgba(33,29,22,0.16)] transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${
+              className={`absolute h-[79%] w-[54%] max-w-[265px] rounded-[5px] bg-[#b2aba0] shadow-[0_10px_26px_rgba(33,29,22,0.16)] transition-transform duration-500 ease-out ${
                 activeSide === "ventures"
-                  ? "translate-x-[-30%] translate-y-[2%] -rotate-[18deg]"
-                  : "translate-x-[-16%] translate-y-[1%] -rotate-[13deg] group-hover:translate-x-[-30%] group-hover:-rotate-[18deg]"
+                  ? "translate-x-[-28%] translate-y-[2%] -rotate-[17deg]"
+                  : "translate-x-[-16%] translate-y-[1%] -rotate-[13deg] group-hover:translate-x-[-28%] group-hover:-rotate-[17deg]"
               }`}
             />
             <div
-              className={`absolute h-[79%] w-[54%] max-w-[265px] rounded-[5px] bg-[#be322b] shadow-[0_10px_26px_rgba(33,29,22,0.18)] transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${
+              className={`absolute h-[79%] w-[54%] max-w-[265px] rounded-[5px] bg-[#be322b] shadow-[0_10px_26px_rgba(33,29,22,0.18)] transition-transform duration-500 ease-out ${
                 activeSide === "ventures"
-                  ? "translate-x-[30%] translate-y-[2%] rotate-[18deg]"
-                  : "translate-x-[16%] translate-y-[1%] rotate-[13deg] group-hover:translate-x-[30%] group-hover:rotate-[18deg]"
+                  ? "translate-x-[28%] translate-y-[2%] rotate-[17deg]"
+                  : "translate-x-[16%] translate-y-[1%] rotate-[13deg] group-hover:translate-x-[28%] group-hover:rotate-[17deg]"
               }`}
             />
-            <div className="absolute grid h-[79%] w-[54%] max-w-[265px] -rotate-[3deg] place-items-center rounded-[5px] bg-[#191816] font-serif text-[clamp(2rem,4.5vw,4.8rem)] tracking-[-0.06em] text-white shadow-[0_14px_32px_rgba(33,29,22,0.24)]">
+            <div className="absolute grid h-[79%] w-[54%] max-w-[265px] -rotate-[3deg] place-items-center rounded-[5px] bg-[#191816] font-serif text-[clamp(2rem,4.5vw,4.8rem)] tracking-[-0.06em] text-white shadow-[0_14px_32px_rgba(33,29,22,0.24)] transition-transform duration-500 ease-out group-hover:-translate-y-1">
               SOZO
             </div>
           </div>
 
-          <div className="relative z-10 flex items-center justify-between text-[clamp(0.95rem,1.25vw,1.35rem)] font-medium">
-            <span>SOZO Connects + SOZO studio</span>
-            <span className="grid h-12 w-12 place-items-center rounded-full border border-[#181713]/70 text-xl transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:rotate-45 group-focus-visible:rotate-45">
+          <div className="relative z-10 flex items-center justify-between gap-4 text-[clamp(0.95rem,1.25vw,1.35rem)] font-medium">
+            <span className="flex flex-col">
+              <span>SOZO Connects · In development</span>
+              <span className="text-xs font-normal text-[#56534d]">+ SOZO digital studio</span>
+            </span>
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[#181713]/70 text-xl transition-transform duration-300 ease-out group-hover:translate-x-[5px] group-focus-visible:translate-x-[5px]">
               ↗
             </span>
           </div>

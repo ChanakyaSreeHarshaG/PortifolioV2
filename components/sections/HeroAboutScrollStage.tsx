@@ -59,15 +59,13 @@ function computeMetrics(stageW: number, stageH: number, bioH: number): StageMetr
   const startY = isPhone ? Math.max(stageH * 0.23, rawStartY) : rawStartY;
 
   if (isPhone) {
-    // Keep hair clear of top and bottom of portrait cleanly above the bio block
-    const safeBioSpace = Math.max(240, bioH + 34);
-    const availH = Math.max(190, stageH - safeBioSpace - 18);
-    const endH = Math.min(stageW * 0.94, availH);
+    const safeBioSpace = Math.max(250, bioH + 28);
+    const availH = Math.max(176, stageH - safeBioSpace - 18);
+    const endH = Math.min(stageW * 0.9, availH);
     const endW = (endH * 2) / 3;
-    // Slight rightward shift while ensuring portrait stays inside viewport
-    const desiredEndX = stageW * (stageW <= 360 ? 0.525 : 0.55);
+    const desiredEndX = stageW * (stageW <= 360 ? 0.515 : 0.535);
     const endX = Math.min(stageW - endW * 0.5 - 8, Math.max(endW * 0.5 + 8, desiredEndX));
-    const endY = Math.max(14, (stageH - safeBioSpace - endH) * 0.5 + 10);
+    const endY = Math.max(12, (stageH - safeBioSpace - endH) * 0.5 + 6);
     return { stageW, stageH, isPhone, startX, startY, startH, endX, endY, endH };
   }
 
@@ -77,7 +75,7 @@ function computeMetrics(stageW: number, stageH: number, bioH: number): StageMetr
   return { stageW, stageH, isPhone, startX, startY, startH, endX, endY, endH };
 }
 
-const DEFAULT_METRICS = computeMetrics(1440, 826, 320);
+const DEFAULT_METRICS = computeMetrics(1440, 826, 360);
 
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -103,7 +101,6 @@ export function HeroAboutScrollStage() {
     metricsRef.current = metrics;
   }, [metrics]);
 
-  // Measure sticky stage & bio height accurately across resizes / zooms / font loads
   useIsoLayoutEffect(() => {
     setHasMounted(true);
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -114,7 +111,7 @@ export function HeroAboutScrollStage() {
       if (!stage) return;
       const stageW = stage.clientWidth || window.innerWidth;
       const stageH = stage.clientHeight || window.innerHeight - (window.innerWidth >= 768 ? 74 : 68);
-      const bioH = bioRef.current?.offsetHeight || 290;
+      const bioH = bioRef.current?.offsetHeight || 310;
       const next = computeMetrics(stageW, stageH, bioH);
       metricsRef.current = next;
       setMetrics(next);
@@ -135,42 +132,48 @@ export function HeroAboutScrollStage() {
     };
   }, []);
 
-  // Framer Motion scroll progress tied strictly to the 225svh wrapper in normal flow
+  // Shorter, tighter scroll wrapper: 178svh desktop (~86svh effective travel), 162svh mobile
   const { scrollYProgress } = useScroll({
     target: trackRef,
     offset: ["start 74px", "end end"],
   });
 
-  // Gate link tabIndex & pointer-events strictly by scroll progress
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     const p = Math.min(1, Math.max(0, latest));
-    const heroActive = p < 0.17;
-    const bioActive = p > 0.83;
+    const heroActive = p < 0.15;
+    const bioActive = p > 0.68;
     setIsHeroInteractive((prev) => (prev === heroActive ? prev : heroActive));
     setIsBioInteractive((prev) => (prev === bioActive ? prev : bioActive));
   });
 
-  // 0–17%: Fade hero corner labels & Explore work button
+  // STAGE A (0–15%): Hero corner text & Explore work fade out immediately
   const cornersOpacity = useTransform(scrollYProgress, (p) =>
-    1 - smoothstep(p, 0, 0.17)
+    1 - smoothstep(p, 0, 0.15)
   );
   const cornersVisibility = useTransform(scrollYProgress, (p) =>
-    p >= 0.17 ? "hidden" : "visible"
+    p >= 0.15 ? "hidden" : "visible"
   );
 
-  // 12–43%: Lift & fade CHANAKYA SVG wordmark
+  // STAGE A–B (0–40%): Background CHANAKYA shifts subtly upward & left, scales slightly, fades 1→0
   const nameOpacity = useTransform(scrollYProgress, (p) =>
-    1 - smoothstep(p, 0.12, 0.43)
+    1 - smoothstep(p, 0.08, 0.39)
   );
   const nameY = useTransform(
     scrollYProgress,
-    (p) => `${(-32 * smoothstep(p, 0.12, 0.43)).toFixed(3)}%`
+    (p) => `${(-22 * smoothstep(p, 0, 0.4)).toFixed(3)}%`
+  );
+  const nameX = useTransform(
+    scrollYProgress,
+    (p) => `${(-3.2 * smoothstep(p, 0.05, 0.4)).toFixed(3)}%`
+  );
+  const nameScale = useTransform(scrollYProgress, (p) =>
+    mix(1, 0.955, smoothstep(p, 0.04, 0.4))
   );
 
-  // 18–81%: Single persistent portrait travel & scale (exact 2:3 ratio)
+  // STAGE A–F (0–85%): Portrait starts moving IMMEDIATELY (no dead scroll!) → settles at 74.2%
   const portraitTransform = useTransform(scrollYProgress, (p) => {
     const m = metricsRef.current;
-    const t = smoothstep(p, 0.18, 0.81);
+    const t = smoothstep(p, 0.0, 0.72);
     const x = mix(m.startX, m.endX, t);
     const y = mix(m.startY, m.endY, t);
     const z = mix(m.startH, m.endH, t);
@@ -179,77 +182,93 @@ export function HeroAboutScrollStage() {
     return `translate3d(${tx.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
   });
 
-  // 33–83%: Smooth desaturation to crisp monochrome
+  // STAGE B–C (10–62%): Smooth color → monochrome transformation
   const portraitFilter = useTransform(scrollYProgress, (p) => {
-    const g = smoothstep(p, 0.33, 0.83);
+    const g = smoothstep(p, 0.1, 0.62);
     const sat = mix(0.86, 0, g);
     const con = mix(1.04, 1.08, g);
     return `grayscale(${g.toFixed(3)}) saturate(${sat.toFixed(3)}) contrast(${con.toFixed(3)})`;
   });
 
-  // 43–89%: Solid crimson circle expanding behind portrait head & shoulders
+  // STAGE C (25–65%): Crimson circle scales 0.55 → 1 and fades in behind portrait head & shoulders
   const discOpacity = useTransform(scrollYProgress, (p) =>
-    smoothstep(p, 0.43, 0.89)
+    smoothstep(p, 0.24, 0.62)
   );
   const discTransform = useTransform(scrollYProgress, (p) => {
     const m = metricsRef.current;
-    const t = smoothstep(p, 0.18, 0.81);
+    const t = smoothstep(p, 0.0, 0.72);
     const x = mix(m.startX, m.endX, t);
     const y = mix(m.startY, m.endY, t);
     const z = mix(m.startH, m.endH, t);
-    const r = smoothstep(p, 0.43, 0.89);
-    const diam = z * 0.484 * r;
+    const grow = smoothstep(p, 0.24, 0.68);
+    const diam = z * 0.484 * mix(0.55, 1, grow);
     const dx = x - diam / 2;
     const dy = y + 0.246 * z - diam / 2;
     return `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${(diam / 100).toFixed(5)})`;
   });
 
-  // 55–98%: Sequential introduction reveals on the left (desktop) / below (mobile)
-  const bioVisibility = useTransform(scrollYProgress, (p) =>
-    p > 0.54 ? "visible" : "hidden"
+  // Ambient crimson light develops gently behind right side during transition
+  const ambientOpacity = useTransform(scrollYProgress, (p) =>
+    mix(0.35, 1, smoothstep(p, 0.12, 0.6))
   );
 
+  // STAGE C–E (25–85%): Overlapping About reveals — NO prolonged empty left side!
+  const bioVisibility = useTransform(scrollYProgress, (p) =>
+    p > 0.22 ? "visible" : "hidden"
+  );
+
+  // Eyebrow appears at 25–45%
   const bioEyebrowOpacity = useTransform(scrollYProgress, (p) =>
-    smoothstep(p, 0.55, 0.76)
+    smoothstep(p, 0.25, 0.45)
   );
   const bioEyebrowY = useTransform(
     scrollYProgress,
-    (p) => (1 - smoothstep(p, 0.55, 0.76)) * 24
+    (p) => (1 - smoothstep(p, 0.25, 0.45)) * 14
   );
 
+  // Masked vertical heading reveals (35–75%) — readable BEFORE portrait stops moving!
   const bioLine1Opacity = useTransform(scrollYProgress, (p) =>
-    smoothstep(p, 0.605, 0.815)
+    smoothstep(p, 0.34, 0.56)
   );
   const bioLine1Y = useTransform(
     scrollYProgress,
-    (p) => (1 - smoothstep(p, 0.605, 0.815)) * 24
+    (p) => (1 - smoothstep(p, 0.34, 0.56)) * 30
   );
 
   const bioLine2Opacity = useTransform(scrollYProgress, (p) =>
-    smoothstep(p, 0.66, 0.87)
+    smoothstep(p, 0.43, 0.67)
   );
   const bioLine2Y = useTransform(
     scrollYProgress,
-    (p) => (1 - smoothstep(p, 0.66, 0.87)) * 24
+    (p) => (1 - smoothstep(p, 0.43, 0.67)) * 30
   );
 
+  // Description, Currently building line, and Discover my journey (55–85%)
   const bioCopyOpacity = useTransform(scrollYProgress, (p) =>
-    smoothstep(p, 0.715, 0.925)
+    smoothstep(p, 0.53, 0.76)
   );
   const bioCopyY = useTransform(
     scrollYProgress,
-    (p) => (1 - smoothstep(p, 0.715, 0.925)) * 24
+    (p) => (1 - smoothstep(p, 0.53, 0.76)) * 16
+  );
+
+  const bioBuildingOpacity = useTransform(scrollYProgress, (p) =>
+    smoothstep(p, 0.6, 0.8)
+  );
+  const bioBuildingY = useTransform(
+    scrollYProgress,
+    (p) => (1 - smoothstep(p, 0.6, 0.8)) * 14
   );
 
   const bioCtaOpacity = useTransform(scrollYProgress, (p) =>
-    smoothstep(p, 0.77, 0.98)
+    smoothstep(p, 0.66, 0.85)
   );
   const bioCtaY = useTransform(
     scrollYProgress,
-    (p) => (1 - smoothstep(p, 0.77, 0.98)) * 24
+    (p) => (1 - smoothstep(p, 0.66, 0.85)) * 14
   );
 
-  // Subtle entrance choreography & mouse parallax strictly isolated on inner wrappers
+  // Entrance choreography & pointer parallax strictly isolated on inner wrappers
   useEffect(() => {
     if (reducedMotion || !hasMounted) return undefined;
     const stage = stageRef.current;
@@ -262,7 +281,7 @@ export function HeroAboutScrollStage() {
       return undefined;
     }
 
-    const ease = "cubic-bezier(.2,.8,.2,1)";
+    const ease = "cubic-bezier(.22,1,.36,1)";
     const activeAnimations: Animation[] = [];
     const runAnim = (el: Element, keyframes: Keyframe[], duration: number, delay = 0) => {
       if (typeof el.animate !== "function") return;
@@ -306,7 +325,7 @@ export function HeroAboutScrollStage() {
       );
     }
 
-    // Mouse parallax damped to zero smoothly before scroll p reaches 0.18
+    // Pointer parallax smoothly fades to zero as scroll progresses (0–18%)
     let targetX = 0;
     let targetY = 0;
     let currX = 0;
@@ -315,8 +334,8 @@ export function HeroAboutScrollStage() {
 
     const tick = () => {
       rafId = 0;
-      currX += (targetX - currX) * 0.12;
-      currY += (targetY - currY) * 0.12;
+      currX += (targetX - currX) * 0.14;
+      currY += (targetY - currY) * 0.14;
 
       const p = scrollYProgress.get();
       const fadeOut = 1 - smoothstep(p, 0, 0.18);
@@ -359,7 +378,6 @@ export function HeroAboutScrollStage() {
     };
   }, [hasMounted, reducedMotion, scrollYProgress]);
 
-  // Reduced-motion static, unpinned fallback with ZERO duplicated portrait & ZERO hidden links
   if (reducedMotion) {
     return (
       <section
@@ -385,13 +403,24 @@ export function HeroAboutScrollStage() {
                 name.
               </span>
             </h2>
-            <p className="mt-6 max-w-[44ch] text-[1.08rem] leading-[1.6] text-[#c7c3c0]">
-              I build data pipelines and software in Telangana, India. Right now I’m building{" "}
-              <strong className="font-semibold text-white">SOZO Connects</strong>, my flagship
-              product currently in development to help structure financial statements for review
-              and accounting workflows.
+            <p className="mt-6 max-w-[44ch] text-[1.06rem] leading-[1.6] text-[#c7c3c0]">
+              I’m Chanakya Sree Harsha, a data engineer and product builder based in Telangana,
+              India. I enjoy turning complex data into reliable systems and building software that
+              solves everyday problems.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-6">
+            <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-[#c7c3c0]">
+              <span className="h-2 w-2 rounded-full bg-[#ff545a]" aria-hidden="true" />
+              <span>Currently building</span>
+              <Link
+                href="/ventures/sozo-connects"
+                className="inline-flex items-center gap-1 font-semibold text-[#f5f1e9] underline decoration-[#f5f1e9]/40 underline-offset-4 hover:text-[#ff545a] hover:decoration-[#ff545a]"
+              >
+                <span>SOZO Connects</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <span className="text-[#9b9892]">· In development</span>
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-6">
               <Link href="/about" className="ed-inline-link group text-[#f5f1e9]">
                 <span>Discover my journey</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -427,10 +456,9 @@ export function HeroAboutScrollStage() {
     <div
       ref={trackRef}
       id="hero"
-      className="relative w-full bg-[#020202]"
-      style={{ height: "225svh" }}
+      className="relative h-[162svh] w-full bg-[#020202] md:h-[178svh]"
     >
-      {/* Semantic #about anchor targeting the settled 100% composition */}
+      {/* Semantic #about anchor targeting settled composition */}
       <div
         id="about"
         aria-hidden="true"
@@ -441,15 +469,22 @@ export function HeroAboutScrollStage() {
       <section
         ref={stageRef}
         aria-labelledby="hero-heading"
-        className="sticky top-[68px] isolate h-[calc(100svh-68px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_68%_56%,#1b0708_0%,#060303_42%,#020202_75%)] text-[#faf8f4] md:top-[74px] md:h-[calc(100svh-74px)]"
+        className="sticky top-[68px] isolate h-[calc(100svh-68px)] w-full overflow-hidden bg-[#020202] text-[#faf8f4] md:top-[74px] md:h-[calc(100svh-74px)]"
       >
+        {/* Ambient crimson lighting developing smoothly during transition */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: ambientOpacity }}
+          className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_70%_55%,rgba(84,15,20,0.42)_0%,rgba(12,4,5,0.2)_45%,transparent_75%)]"
+        />
+
         {/* Subtle static film grain */}
         <div
           aria-hidden="true"
           className="ed-hero-v2-grain pointer-events-none absolute inset-0 z-0"
         />
 
-        {/* Hero upper-corner labels (fade 0–17%) */}
+        {/* STAGE A (0–15%): Hero upper-corner labels */}
         <motion.div
           style={{
             opacity: cornersOpacity,
@@ -473,9 +508,9 @@ export function HeroAboutScrollStage() {
           </div>
         </motion.div>
 
-        {/* Full-width tall condensed crimson CHANAKYA SVG (lifts & fades 12–43%) */}
+        {/* STAGE A–B (0–40%): Full-width crimson CHANAKYA SVG */}
         <motion.div
-          style={{ opacity: nameOpacity, y: nameY }}
+          style={{ opacity: nameOpacity, y: nameY, x: nameX, scale: nameScale }}
           aria-hidden="true"
           className="ed-hero-v2-type z-10"
         >
@@ -490,7 +525,7 @@ export function HeroAboutScrollStage() {
           </div>
         </motion.div>
 
-        {/* Solid crimson disk behind portrait head & shoulders (grows 43–89%) */}
+        {/* STAGE C (25–65%): Solid crimson circle expanding behind portrait */}
         <motion.div
           aria-hidden="true"
           style={{
@@ -501,7 +536,7 @@ export function HeroAboutScrollStage() {
           className="pointer-events-none absolute top-0 left-0 z-10 h-[100px] w-[100px] rounded-full bg-[#c53639] will-change-transform"
         />
 
-        {/* ONE persistent portrait traveling 50% → 74.2% (desktop) / 55% (mobile) */}
+        {/* ONE persistent portrait traveling immediately from 0% → 72% */}
         <motion.div
           style={{
             transform: portraitTransform,
@@ -530,13 +565,13 @@ export function HeroAboutScrollStage() {
           </div>
         </motion.div>
 
-        {/* Smooth bottom vignette matching dark canvas */}
+        {/* Smooth bottom vignette */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-20 bg-gradient-to-t from-[#090909] via-[#060606]/65 to-transparent"
         />
 
-        {/* Hero lower corners (fade 0–17%) */}
+        {/* STAGE A (0–15%): Hero lower corners */}
         <motion.div
           style={{
             opacity: cornersOpacity,
@@ -561,7 +596,7 @@ export function HeroAboutScrollStage() {
           </div>
         </motion.div>
 
-        {/* Sequential Introduction Panel (55–98% reveal, left on desktop / bottom on mobile) */}
+        {/* STAGE C–E (25–85%): Overlapping About introduction */}
         <motion.div
           ref={bioRef}
           aria-labelledby="about-heading"
@@ -569,7 +604,7 @@ export function HeroAboutScrollStage() {
             visibility: bioVisibility,
             pointerEvents: isBioInteractive ? "auto" : "none",
           }}
-          className="absolute z-40 max-w-[44vw] left-[6.5vw] top-[52%] -translate-y-1/2 max-[760px]:left-[5.5vw] max-[760px]:right-[5.5vw] max-[760px]:top-auto max-[760px]:bottom-[4.5%] max-[760px]:max-w-none max-[760px]:translate-y-0"
+          className="absolute z-40 max-w-[44vw] left-[6.5vw] top-[52%] -translate-y-1/2 max-[760px]:left-[5.5vw] max-[760px]:right-[5.5vw] max-[760px]:top-auto max-[760px]:bottom-[3.5%] max-[760px]:max-w-none max-[760px]:translate-y-0"
         >
           <motion.p
             style={{ opacity: bioEyebrowOpacity, y: bioEyebrowY }}
@@ -580,46 +615,76 @@ export function HeroAboutScrollStage() {
 
           <h2
             id="about-heading"
-            className="font-display mt-3 text-[clamp(2.4rem,min(8.4vw,14svh),7.8rem)] leading-[0.88] font-bold tracking-[-0.065em] text-[#f5f1e9] max-[760px]:mt-2 max-[760px]:text-[min(11.5vw,6.8svh)]"
+            className="font-display mt-3 text-[clamp(2.35rem,min(8.4vw,14svh),7.8rem)] leading-[0.88] font-bold tracking-[-0.065em] text-[#f5f1e9] max-[760px]:mt-1.5 max-[760px]:text-[min(11vw,6.4svh)]"
           >
-            <motion.span
-              style={{ opacity: bioLine1Opacity, y: bioLine1Y }}
-              className="block max-[760px]:inline"
-            >
-              Behind{" "}
-            </motion.span>
-            <motion.span
-              style={{ opacity: bioLine2Opacity, y: bioLine2Y }}
-              className="block max-[760px]:inline"
-            >
-              the{" "}
-              <span className="font-serif font-normal italic text-[#f05656]">
-                name.
-              </span>
-            </motion.span>
+            <span className="block overflow-hidden max-[760px]:inline-block max-[760px]:align-bottom">
+              <motion.span
+                style={{ opacity: bioLine1Opacity, y: bioLine1Y }}
+                className="block max-[760px]:inline-block"
+              >
+                Behind&nbsp;
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden pb-1 max-[760px]:inline-block max-[760px]:align-bottom">
+              <motion.span
+                style={{ opacity: bioLine2Opacity, y: bioLine2Y }}
+                className="block max-[760px]:inline-block"
+              >
+                the{" "}
+                <span className="font-serif font-normal italic text-[#f05656]">
+                  name.
+                </span>
+              </motion.span>
+            </span>
           </h2>
 
           <motion.p
             style={{ opacity: bioCopyOpacity, y: bioCopyY }}
-            className="mt-6 max-w-[42ch] text-[clamp(0.95rem,1.28vw,1.35rem)] leading-[1.58] text-[#c7c3c0] max-[760px]:mt-3 max-[760px]:text-[clamp(0.88rem,2svh,1rem)] max-[760px]:leading-[1.45]"
+            className="mt-5 max-w-[42ch] text-[clamp(0.95rem,1.24vw,1.28rem)] leading-[1.58] text-[#c7c3c0] max-[760px]:mt-2.5 max-[760px]:text-[clamp(0.86rem,1.9svh,0.98rem)] max-[760px]:leading-[1.42]"
           >
-            I build data pipelines and software in Telangana, India. Right now I’m building{" "}
-            <strong className="font-semibold text-white">SOZO Connects</strong>, my flagship
-            product currently in development to help structure financial statements for review
-            and accounting workflows.
+            I’m Chanakya Sree Harsha, a data engineer and product builder based in Telangana,
+            India. I enjoy turning complex data into reliable systems and building software that
+            solves everyday problems.
+          </motion.p>
+
+          {/* Subtle Currently building line */}
+          <motion.p
+            style={{ opacity: bioBuildingOpacity, y: bioBuildingY }}
+            className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9rem] text-[#cfcbc4] max-[760px]:mt-2.5 max-[760px]:text-[0.82rem]"
+          >
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-[#e23a39]"
+              aria-hidden="true"
+            />
+            <span>Currently building</span>
+            <Link
+              href="/ventures/sozo-connects"
+              tabIndex={isBioInteractive ? 0 : -1}
+              className="group inline-flex items-center gap-1 font-semibold text-[#f5f1e9] underline decoration-[#f5f1e9]/35 underline-offset-4 transition-colors duration-200 hover:text-[#ff6067] hover:decoration-[#ff6067]"
+            >
+              <span>SOZO Connects</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+            <span className="text-[#9b9892]">· In development</span>
           </motion.p>
 
           <motion.div
             style={{ opacity: bioCtaOpacity, y: bioCtaY }}
-            className="mt-7 max-[760px]:mt-4"
+            className="mt-6 max-[760px]:mt-3"
           >
             <Link
               href="/about"
               tabIndex={isBioInteractive ? 0 : -1}
-              className="inline-flex min-h-[44px] items-center gap-3 border-b border-[#f5f1e9] pb-1.5 text-[0.95rem] font-semibold text-[#f5f1e9] transition-colors hover:border-[#f05656] hover:text-[#f05656]"
+              className="group inline-flex min-h-[44px] items-center gap-2.5 border-b border-[#f5f1e9] pb-1.5 text-[0.95rem] font-semibold text-[#f5f1e9] transition-colors duration-200 hover:border-[#f05656] hover:text-[#f05656]"
             >
               <span>Discover my journey</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </motion.div>
         </motion.div>
@@ -631,8 +696,8 @@ export function HeroAboutScrollStage() {
             </p>
             <h2 className="font-display mt-2 text-4xl font-bold">Behind the name.</h2>
             <p className="mt-3 max-w-xl text-base text-[#c7c3c0]">
-              I build data pipelines and software in Telangana, India. Right now I’m building
-              SOZO Connects, currently in development for planned public release.
+              I’m Chanakya Sree Harsha, a data engineer and product builder based in Telangana,
+              India. Currently building SOZO Connects (in development).
             </p>
             <Link href="/about" className="mt-4 inline-block underline">
               Discover my journey ↗

@@ -19,8 +19,7 @@ export function TechEcosystemSection() {
             ecosystem.
           </h2>
           <p className="mt-5 max-w-[38ch] text-[0.98rem] leading-[1.62] text-[#a5a5a5]">
-            Core tools and foundations mapped directly to shipped projects and internship work —
-            without arbitrary proficiency percentages.
+            Core tools and foundations mapped directly to shipped projects and internship work.
           </p>
         </RevealBlock>
 

@@ -169,11 +169,11 @@ export function HomepageJourneySection() {
           })}
         </div>
 
-        {/* One milestone visible at a time */}
+        {/* One milestone visible at a time — fixed min-height prevents layout jump */}
         <article
           ref={chapterRef}
           aria-live="polite"
-          className="grid min-h-[168px] grid-cols-1 items-start gap-6 py-2 md:grid-cols-12 md:gap-10"
+          className="grid min-h-[225px] grid-cols-1 items-start gap-6 py-2 md:min-h-[178px] md:grid-cols-12 md:gap-10"
         >
           <div className="md:col-span-5">
             <p className="font-mono text-xs font-semibold tracking-[0.1em] text-[#524e48] uppercase">
@@ -195,22 +195,45 @@ export function HomepageJourneySection() {
         </article>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#171715]/20 pt-5">
-          <Link
-            href="/about"
-            className="inline-flex min-h-[44px] items-center gap-2 border-b border-[#171715] pb-1 text-sm font-semibold text-[#171715] transition-colors hover:border-[#b52231] hover:text-[#b52231]"
-          >
-            <span>Explore my full journey</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-5">
+            {activeIdx > 0 && (
+              <button
+                type="button"
+                onClick={() => selectMilestone(activeIdx - 1)}
+                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#524e48] transition-colors hover:text-[#b52231] cursor-pointer"
+              >
+                <span aria-hidden="true">←</span>
+                <span>Previous</span>
+              </button>
+            )}
+            <Link
+              href="/about"
+              className={[
+                "inline-flex min-h-[44px] items-center gap-2 pb-1 text-sm font-semibold transition-colors",
+                activeIdx === MILESTONES.length - 1
+                  ? "border-b-2 border-[#b52231] text-[#b52231] hover:text-[#171715] hover:border-[#171715]"
+                  : "border-b border-[#171715] text-[#171715] hover:border-[#b52231] hover:text-[#b52231]",
+              ].join(" ")}
+            >
+              <span>Explore my full journey</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => selectMilestone((activeIdx + 1) % MILESTONES.length)}
-            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#171715] transition-colors hover:text-[#b52231] cursor-pointer"
-          >
-            <span>Next milestone</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+          {activeIdx < MILESTONES.length - 1 ? (
+            <button
+              type="button"
+              onClick={() => selectMilestone(activeIdx + 1)}
+              className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#171715] transition-colors hover:text-[#b52231] cursor-pointer"
+            >
+              <span>Next milestone</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <span className="font-mono text-xs tracking-[0.08em] text-[#524e48] uppercase">
+              03 / 03 · Latest
+            </span>
+          )}
         </div>
       </div>
     </section>
