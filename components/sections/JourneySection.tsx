@@ -56,8 +56,7 @@ export function JourneySection() {
           <RevealBlock className="lg:col-span-5">
             <h3 className="ed-h3 text-[#f2efe8]">Credentials &amp; community</h3>
             <p className="mt-3 max-w-[38ch] text-[0.95rem] text-[#a5a5a5]">
-              Qualifications and community volunteering listed on the latest résumé. Language
-              qualification and volunteering are labeled distinctly from technical certifications.
+              Technical certifications, language qualification, and community volunteering.
             </p>
           </RevealBlock>
 
