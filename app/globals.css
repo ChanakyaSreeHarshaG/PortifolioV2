@@ -226,13 +226,260 @@
     transform: translateY(0);
   }
 
-  .ed-hero-halo {
-    background: radial-gradient(
-      ellipse 56% 58% at 72% 46%,
-      rgba(164, 24, 39, 0.56) 0%,
-      rgba(93, 19, 32, 0.38) 32%,
-      rgba(10, 10, 10, 0) 70%
-    );
+  /* ==================== APPROVED HERO V2 (Chanakya-Hero-V2.html) ==================== */
+  .ed-hero-v2 {
+    height: calc(100svh - 68px);
+    min-height: 540px;
+    background: radial-gradient(ellipse at 51% 53%, #1b0708 0%, #060303 38%, #020202 71%);
+    color: #faf8f4;
+  }
+
+  @media (min-width: 768px) {
+    .ed-hero-v2 {
+      height: calc(100svh - 74px);
+      min-height: 520px;
+    }
+  }
+
+  .ed-hero-v2-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+    opacity: 0.045;
+    mix-blend-mode: soft-light;
+  }
+
+  .ed-hero-v2-intro,
+  .ed-hero-v2-footer {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .ed-hero-v2-intro {
+    top: 9.5%;
+    align-items: flex-start;
+    gap: 16px;
+    pointer-events: none;
+    font-size: clamp(13px, min(1.42vw, 2.55svh), 24px);
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+  }
+
+  .ed-hero-v2-h1 {
+    font-family: var(--font-space-grotesk), Arial, sans-serif;
+    font-size: 1.18em;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    margin: 0 0 2px;
+    color: #faf8f4;
+  }
+
+  .ed-hero-v2-intro-right {
+    margin: 0;
+    font-size: 1.08em;
+    line-height: 1.24;
+    font-weight: 500;
+  }
+
+  /* ~5% shorter than original inset: 27% 1.85% 17% (56% -> 53.2% height) */
+  .ed-hero-v2-type {
+    position: absolute;
+    top: 25.4%;
+    bottom: 18.4%;
+    left: 1.85%;
+    right: 1.85%;
+    color: #ed171c;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .ed-hero-v2-type svg {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: block;
+  }
+
+  .ed-hero-v2-type path {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .ed-hero-v2-art {
+    position: absolute;
+    left: 50%;
+    bottom: -1%;
+    width: min(63svh, 49vw);
+    height: auto;
+    aspect-ratio: 2 / 3;
+    transform: translateX(-50%);
+    transform-origin: 50% 70%;
+    pointer-events: none;
+    will-change: transform;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 99%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 99%);
+  }
+
+  .ed-hero-v2-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    display: block;
+    /* Subtle desaturation + restrained crimson shoulder rim light */
+    filter: saturate(0.86) contrast(1.04) drop-shadow(2px 0 2px rgba(238, 41, 41, 0.24));
+  }
+
+  .ed-hero-v2-footer {
+    bottom: 4.5%;
+    align-items: center;
+    font-size: clamp(13px, 1.08vw, 19px);
+  }
+
+  .ed-hero-v2-explore {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #faf8f4;
+    color: #faf8f4;
+    font-weight: 500;
+    transition: color 0.2s var(--ease-editorial), border-color 0.2s var(--ease-editorial);
+  }
+
+  .ed-hero-v2-explore:hover {
+    color: #ff6675;
+    border-color: #ff6675;
+  }
+
+  @media (max-aspect-ratio: 13/10) {
+    .ed-hero-v2-art {
+      width: min(57svh, 61vw);
+      bottom: 0;
+    }
+    .ed-hero-v2-type {
+      top: 29.25%;
+      bottom: 20.25%;
+      left: 1.7%;
+      right: 1.7%;
+    }
+    .ed-hero-v2-intro {
+      top: 8.5%;
+      font-size: clamp(13px, 1.8vw, 19px);
+    }
+    .ed-hero-v2-intro-left {
+      max-width: 48%;
+    }
+    .ed-hero-v2-intro-right {
+      max-width: 38%;
+    }
+  }
+
+  @media (max-aspect-ratio: 4/5) {
+    .ed-hero-v2-art {
+      width: min(54svh, 80vw);
+      bottom: 5%;
+    }
+    .ed-hero-v2-type {
+      top: 33.1%;
+      bottom: 22.1%;
+      left: 1.8%;
+      right: 1.8%;
+    }
+    .ed-hero-v2-intro {
+      top: 7.5%;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .ed-hero-v2-intro {
+      font-size: clamp(12px, 3vw, 15px);
+      top: 7%;
+    }
+    .ed-hero-v2-h1 {
+      font-size: 1.14em;
+    }
+    .ed-hero-v2-intro-left {
+      max-width: 52%;
+    }
+    .ed-hero-v2-intro-right {
+      max-width: 42%;
+      font-size: 1em;
+    }
+    .ed-hero-v2-art {
+      width: min(53svh, 86vw);
+      bottom: 7%;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 98%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 98%);
+    }
+    .ed-hero-v2-type {
+      top: 31%;
+      bottom: 24%;
+      left: 1.75%;
+      right: 1.75%;
+    }
+    .ed-hero-v2-footer {
+      font-size: 13px;
+      bottom: 3%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .ed-hero-v2 {
+      min-height: 500px;
+    }
+    .ed-hero-v2-type {
+      top: 34%;
+      bottom: 25%;
+      left: 1.75%;
+      right: 1.75%;
+    }
+    .ed-hero-v2-intro {
+      top: 5.5%;
+    }
+    .ed-hero-v2-intro-left {
+      max-width: 54%;
+    }
+    .ed-hero-v2-intro-right {
+      max-width: 40%;
+    }
+    .ed-hero-v2-art {
+      width: min(51svh, 88vw);
+      bottom: 6%;
+    }
+  }
+
+  @media (max-width: 360px), (max-height: 620px) and (max-width: 480px) {
+    .ed-hero-v2-intro {
+      top: 3.5%;
+      font-size: 11px;
+    }
+    .ed-hero-v2-intro-left {
+      max-width: 52%;
+    }
+    .ed-hero-v2-art {
+      width: min(44svh, 78vw);
+      bottom: 8%;
+    }
+    .ed-hero-v2-type {
+      top: 36%;
+      bottom: 24%;
+    }
+  }
+
+  @media (max-height: 540px) and (min-aspect-ratio: 13/10) {
+    .ed-hero-v2-art {
+      width: 300px;
+      bottom: 0;
+    }
+    .ed-hero-v2-intro {
+      font-size: 13px;
+    }
+    .ed-hero-v2-type {
+      top: 26%;
+    }
   }
 
   .ed-connects-bg {

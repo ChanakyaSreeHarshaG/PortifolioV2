@@ -104,11 +104,11 @@ test("unique project and venture slugs with canonical SOZO Connects identity", (
 });
 
 test("required public assets exist and stay within budget", () => {
-  const portrait = path.join(ROOT, "public/images/chanakya-portrait.webp");
+  const portrait = path.join(ROOT, "public/images/chanakya-hero-v2-portrait.webp");
   const og = path.join(ROOT, "public/images/og-portfolio.png");
   const resume = path.join(ROOT, "public/Resume/chanakyasreeharsha.pdf");
 
-  assert.ok(fs.existsSync(portrait), "Portrait WebP missing");
+  assert.ok(fs.existsSync(portrait), "Approved Hero V2 transparent portrait WebP missing");
   assert.ok(fs.statSync(portrait).size <= 250 * 1024, "Portrait exceeds 250KB budget");
   assert.ok(fs.existsSync(og), "OG image missing");
   assert.ok(fs.existsSync(resume), "Public résumé PDF missing");

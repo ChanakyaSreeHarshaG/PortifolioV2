@@ -118,7 +118,9 @@ export function SiteHeader() {
           ? "header-cream bg-[#f2efe8] text-[#171717] border-b border-[#c9c6bd]"
           : scrolled || menuOpen
             ? "bg-[#0a0a0a] text-[#f2efe8] border-b border-[#262626]"
-            : "bg-[#0a0a0a] text-[#f2efe8] border-b border-transparent",
+            : pathname === "/"
+              ? "bg-[#020202] text-[#faf8f4] border-b border-transparent"
+              : "bg-[#0a0a0a] text-[#f2efe8] border-b border-transparent",
       ].join(" ")}
     >
       <div className="ed-wrap flex h-[68px] items-center justify-between gap-4 md:h-[74px]">
